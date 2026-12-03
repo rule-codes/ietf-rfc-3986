@@ -1,6 +1,6 @@
 # ietf-rfc-3986
 
-Use this package when you need to check, take apart, normalize or resolve URIs, or percent-encode bytes for one. Start from `IETF.RFC.`3986`.URI`, which holds absolute URIs and relative references alike, and from `IETF.RFC.`3986`.percentEncode(_:allowing:)` and `IETF.RFC.`3986`.percentDecode(_:)` for raw bytes. If your identifiers may contain Unicode, use swift-rfc-3987. If you want one URI type that also covers related standards, use swift-uri-standard. For URLs parsed the way browsers do, use swift-whatwg-url. For URI templates, use swift-rfc-6570. For `Codable`, add the `RFC 3986 Foundation Integration` product.
+Use this package when you need to check, take apart, normalize or resolve URIs, or percent-encode bytes for one. Start from `IETF.RFC.`3986`.URI`, which holds absolute URIs and relative references alike, and from `IETF.RFC.`3986`.percentEncode(_:allowing:)` and `IETF.RFC.`3986`.percentDecode(_:)` for raw bytes. If your identifiers may contain Unicode, use swift-rfc-3987. For the short names `URI` and `IRI`, use swift-uri. `URI` is also `ExpressibleByStringLiteral`, and `canonical(authority:)` swaps a URI's host and port. For URLs parsed the way browsers do, use swift-whatwg-url. For URI templates, use swift-rfc-6570. For `Codable`, add the `RFC 3986 Foundation Integration` product.
 
 ## Laws
 

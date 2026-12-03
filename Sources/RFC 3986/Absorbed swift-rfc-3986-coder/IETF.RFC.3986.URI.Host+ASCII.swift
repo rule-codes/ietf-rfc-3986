@@ -2,8 +2,7 @@
     public import ASCII
     public import Binary
     public import Byte
-    import IPv4_Standard
-    import IPv6_Standard
+    import RFC_4007
     import RFC_4291
     import RFC_5952
     import RFC_791

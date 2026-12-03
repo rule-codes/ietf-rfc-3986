@@ -1,7 +1,9 @@
 import ASCII
 public import Byte
-public import IPv4_Standard
-public import IPv6_Standard
+public import RFC_4007
+public import RFC_4291
+import RFC_5952
+public import RFC_791
 
 extension IETF.RFC.`3986`.URI {
 

@@ -17,6 +17,10 @@ let package = Package(
             targets: ["RFC 3986"]
         ),
         .library(
+            name: "RFC 3986 Standard Library Integration",
+            targets: ["RFC 3986 Standard Library Integration"]
+        ),
+        .library(
             name: "RFC 3986 Foundation Integration",
             targets: ["RFC 3986 Foundation Integration"]
         ),
@@ -35,8 +39,6 @@ let package = Package(
             ]
         ),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ipv4-standard", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ipv6-standard", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/serializer",
             branch: "main",
@@ -117,8 +119,6 @@ let package = Package(
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IPv4 Standard", package: "ipv4-standard"),
-                .product(name: "IPv6 Standard", package: "ipv6-standard"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "RFC 4291", package: "ietf-rfc-4291"),
                 .product(name: "RFC 791", package: "ietf-rfc-791"),
@@ -129,6 +129,12 @@ let package = Package(
                 .product(name: "Parser", package: "parser"),
                 .product(name: "RFC 5952", package: "ietf-rfc-5952"),
                 .product(name: "Binary", package: "binary"),
+            ]
+        ),
+        .target(
+            name: "RFC 3986 Standard Library Integration",
+            dependencies: [
+                .target(name: "RFC 3986")
             ]
         ),
         .target(
@@ -146,6 +152,13 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "RFC 3986 Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "RFC 3986"),
+                .target(name: "RFC 3986 Standard Library Integration"),
+            ]
+        ),
+        .testTarget(
             name: "RFC 3986 Tests",
             dependencies: [
                 .product(name: "ASCII", package: "ascii"),
@@ -153,7 +166,9 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
-                .product(name: "IPv6 Standard", package: "ipv6-standard"),
+                .product(name: "RFC 4007", package: "ietf-rfc-4007"),
+                .product(name: "RFC 4291", package: "ietf-rfc-4291"),
+                .product(name: "RFC 5952", package: "ietf-rfc-5952"),
                 .product(name: "Parser", package: "parser"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Binary", package: "binary"),

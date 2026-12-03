@@ -2,9 +2,11 @@
     import Byte
     import Coder
     import Cursor
-    import IPv6_Standard
     import Parser
     import RFC_3986
+    import RFC_4007
+    import RFC_4291
+    import RFC_5952
     import Serializer
     import Testing
 
