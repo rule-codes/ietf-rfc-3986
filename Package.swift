@@ -61,7 +61,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4007", branch: "main"),
         .package(url: "https://github.com/rule-codes/span", branch: "main", traits: ["Iterator"]),
-        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Bit", "Ordinal", "Difference"]),
+        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Ordinal", "Difference"]),
         .package(
             url: "https://github.com/rule-codes/binary",
             branch: "main",
