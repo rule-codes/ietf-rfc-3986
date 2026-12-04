@@ -1,6 +1,5 @@
 #if Coder
     import IETF_RFC_3986
-    import IETF_RFC_3986_Standard_Library_Integration
     import Testing
 
     typealias URI = IETF.RFC.`3986`.URI

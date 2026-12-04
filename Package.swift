@@ -17,10 +17,6 @@ let package = Package(
             targets: ["IETF RFC 3986"]
         ),
         .library(
-            name: "IETF RFC 3986 Standard Library Integration",
-            targets: ["IETF RFC 3986 Standard Library Integration"]
-        ),
-        .library(
             name: "IETF RFC 3986 Foundation Integration",
             targets: ["IETF RFC 3986 Foundation Integration"]
         ),
@@ -130,12 +126,6 @@ let package = Package(
             ]
         ),
         .target(
-            name: "IETF RFC 3986 Standard Library Integration",
-            dependencies: [
-                .target(name: "IETF RFC 3986")
-            ]
-        ),
-        .target(
             name: "IETF RFC 3986 Foundation Integration",
             dependencies: [
                 .target(name: "IETF RFC 3986"),
@@ -147,13 +137,6 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3986"),
                 .target(name: "IETF RFC 3986 Foundation Integration"),
-            ]
-        ),
-        .testTarget(
-            name: "IETF RFC 3986 Standard Library Integration Tests",
-            dependencies: [
-                .target(name: "IETF RFC 3986"),
-                .target(name: "IETF RFC 3986 Standard Library Integration"),
             ]
         ),
         .testTarget(
