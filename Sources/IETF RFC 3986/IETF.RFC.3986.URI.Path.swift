@@ -140,7 +140,7 @@ extension IETF.RFC.`3986`.URI.Path {
         self.init(__unchecked: (), segments: segments, isAbsolute: root == .rooted)
     }
 
-    @available(*, deprecated, message: "rewrite: init(segments: $0, root: $1 ? .rooted : .unrooted)")
+    @available(*, deprecated, message: "rewrite: .init(segments: $0, root: $1 ? .rooted : .unrooted)")
     public init(segments: [String], isAbsolute: Bool) throws(Error) {
         try self.init(segments: segments, root: isAbsolute ? .rooted : .unrooted)
     }
