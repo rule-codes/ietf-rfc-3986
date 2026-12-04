@@ -13,16 +13,16 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 3986",
-            targets: ["RFC 3986"]
+            name: "IETF RFC 3986",
+            targets: ["IETF RFC 3986"]
         ),
         .library(
-            name: "RFC 3986 Standard Library Integration",
-            targets: ["RFC 3986 Standard Library Integration"]
+            name: "IETF RFC 3986 Standard Library Integration",
+            targets: ["IETF RFC 3986 Standard Library Integration"]
         ),
         .library(
-            name: "RFC 3986 Foundation Integration",
-            targets: ["RFC 3986 Foundation Integration"]
+            name: "IETF RFC 3986 Foundation Integration",
+            targets: ["IETF RFC 3986 Foundation Integration"]
         ),
     ],
     traits: [
@@ -60,8 +60,6 @@ let package = Package(
             traits: ["Coder"]
         ),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4007", branch: "main"),
-        .package(url: "https://github.com/rule-codes/span", branch: "main", traits: ["Iterator"]),
-        .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Ordinal", "Difference"]),
         .package(
             url: "https://github.com/rule-codes/binary",
             branch: "main",
@@ -114,7 +112,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 3986",
+            name: "IETF RFC 3986",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
@@ -132,37 +130,37 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 3986 Standard Library Integration",
+            name: "IETF RFC 3986 Standard Library Integration",
             dependencies: [
-                .target(name: "RFC 3986")
+                .target(name: "IETF RFC 3986")
             ]
         ),
         .target(
-            name: "RFC 3986 Foundation Integration",
+            name: "IETF RFC 3986 Foundation Integration",
             dependencies: [
-                .target(name: "RFC 3986"),
+                .target(name: "IETF RFC 3986"),
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),
         .testTarget(
-            name: "RFC 3986 Foundation Integration Tests",
+            name: "IETF RFC 3986 Foundation Integration Tests",
             dependencies: [
-                .target(name: "RFC 3986"),
-                .target(name: "RFC 3986 Foundation Integration"),
+                .target(name: "IETF RFC 3986"),
+                .target(name: "IETF RFC 3986 Foundation Integration"),
             ]
         ),
         .testTarget(
-            name: "RFC 3986 Standard Library Integration Tests",
+            name: "IETF RFC 3986 Standard Library Integration Tests",
             dependencies: [
-                .target(name: "RFC 3986"),
-                .target(name: "RFC 3986 Standard Library Integration"),
+                .target(name: "IETF RFC 3986"),
+                .target(name: "IETF RFC 3986 Standard Library Integration"),
             ]
         ),
         .testTarget(
-            name: "RFC 3986 Tests",
+            name: "IETF RFC 3986 Tests",
             dependencies: [
                 .product(name: "ASCII", package: "ascii"),
-                .target(name: "RFC 3986"),
+                .target(name: "IETF RFC 3986"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Coder", package: "coder"),
                 .product(name: "Cursor", package: "cursor"),
