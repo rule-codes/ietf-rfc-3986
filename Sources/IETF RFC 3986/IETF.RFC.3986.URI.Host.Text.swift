@@ -1,9 +1,9 @@
 #if Coder
     public import ASCII
-    internal import RFC_4007
-    import RFC_4291
-    internal import RFC_791
-    import RFC_5952
+    internal import IETF_RFC_4007
+    import IETF_RFC_4291
+    internal import IETF_RFC_791
+    import IETF_RFC_5952
     import Serializer
 
     extension IETF.RFC.`3986`.URI.Host {

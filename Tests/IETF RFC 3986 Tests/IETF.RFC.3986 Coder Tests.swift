@@ -4,9 +4,9 @@
     import Cursor
     import IETF_RFC_3986
     import Parser
-    import RFC_4007
-    import RFC_4291
-    import RFC_5952
+    import IETF_RFC_4007
+    import IETF_RFC_4291
+    import IETF_RFC_5952
     import Serializer
     import Testing
 

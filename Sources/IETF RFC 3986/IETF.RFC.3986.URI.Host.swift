@@ -1,9 +1,9 @@
 import ASCII
 public import Byte
-public import RFC_4007
-public import RFC_4291
-import RFC_5952
-public import RFC_791
+public import IETF_RFC_4007
+public import IETF_RFC_4291
+import IETF_RFC_5952
+public import IETF_RFC_791
 
 extension IETF.RFC.`3986`.URI {
 
