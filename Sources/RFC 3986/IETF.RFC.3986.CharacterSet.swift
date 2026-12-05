@@ -240,7 +240,7 @@ extension IETF.RFC.`3986` {
     @inlinable
     package static func hexDigitValue(_ code: ASCII.Code) -> UInt8? {
 
-        code.hexValue
+        ASCII.Hexadecimal.value(code)
     }
 }
 

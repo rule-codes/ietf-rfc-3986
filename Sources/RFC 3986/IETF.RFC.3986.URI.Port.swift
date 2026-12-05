@@ -47,7 +47,7 @@ extension IETF.RFC.`3986`.URI.Port {
                 )
             }
 
-            guard let digitValue = code.digitValue else {
+            guard let digitValue = ASCII.Decimal.value(code) else {
                 throw Error.invalidCharacter(
                     String(decoding: bytes, as: UTF8.self),
                     byte: code.byte

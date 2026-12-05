@@ -35,11 +35,11 @@
                 input.seek(to: start)
                 throw .expectedPercent
             }
-            guard let first = input.next(), let high = ASCII.Code(unchecked: first).hexValue else {
+            guard let first = input.next(), let high = ASCII.Hexadecimal.value(ASCII.Code(unchecked: first)) else {
                 input.seek(to: start)
                 throw .expectedHexDigit
             }
-            guard let second = input.next(), let low = ASCII.Code(unchecked: second).hexValue else {
+            guard let second = input.next(), let low = ASCII.Hexadecimal.value(ASCII.Code(unchecked: second)) else {
                 input.seek(to: start)
                 throw .expectedHexDigit
             }

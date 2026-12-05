@@ -13,7 +13,7 @@
         ) where Buffer.Element == ASCII.Code {
             if let userinfo = authority.userinfo {
                 IETF.RFC.`3986`.URI.Userinfo.serialize(userinfo, into: &buffer)
-                buffer.append(ASCII.Code.atSign)
+                buffer.append(ASCII.Code.commercialAt)
             }
 
             IETF.RFC.`3986`.URI.Host.serialize(authority.host, into: &buffer)
