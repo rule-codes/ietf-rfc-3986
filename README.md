@@ -1,6 +1,6 @@
 # ietf-rfc-3986
 
-Use this package when you need to check, take apart, normalize or resolve URIs, or percent-encode bytes for one. Start from `IETF.RFC.`3986`.URI`, which holds absolute URIs and relative references alike, and from `IETF.RFC.`3986`.percentEncode(_:allowing:)` and `IETF.RFC.`3986`.percentDecode(_:)` for raw bytes. If your identifiers may contain Unicode, use swift-rfc-3987. For the short names `URI` and `IRI`, use swift-uri. With the `Coder` trait, `canonical(authority:)` swaps a URI's host and port. For string literals as URIs, add the `RFC 3986 Standard Library Integration` product. For URLs parsed the way browsers do, use swift-whatwg-url. For URI templates, use swift-rfc-6570. For `Codable`, add the `RFC 3986 Foundation Integration` product.
+Use this package when you need to check, take apart, normalize or resolve URIs, or percent-encode bytes for one. Start from `IETF.RFC.`3986`.URI`, which holds absolute URIs and relative references alike, and from `IETF.RFC.`3986`.percentEncode(_:allowing:)` and `IETF.RFC.`3986`.percentDecode(_:)` for raw bytes. If your identifiers may contain Unicode, use swift-rfc-3987. For the short names `URI` and `IRI`, use swift-uri. With the `Coder` trait, `canonical(authority:)` swaps a URI's host and port. `IETF.RFC.`3986`.URI` is not `ExpressibleByStringLiteral`: write `try IETF.RFC.`3986`.URI("https://example.com")`, which throws when the text is not a URI. For URLs parsed the way browsers do, use swift-whatwg-url. For URI templates, use swift-rfc-6570. For `Codable`, add the `IETF RFC 3986 Foundation Integration` product.
 
 ## Laws
 
@@ -17,4 +17,4 @@ Use this package when you need to check, take apart, normalize or resolve URIs, 
 - `IETF.RFC.`3986`.URI.isSecure` is true for `https`, `wss` and `ftps`.
 - An IPv6 host is written in brackets, with a zone written as `%25` followed by the zone. A host serializes and encodes an IPv6 address in its canonical form, so `[2001:0DB8::1]` becomes `[2001:db8::1]`.
 - `IETF.RFC.`3986`.URI.coder` reads only absolute URIs: it needs a scheme. It stops at the first byte that can't continue the URI, such as a space. If parsing fails, the input is left where it started.
-- With `RFC 3986 Foundation Integration`, each type encodes as its text, except a port, which encodes as its number.
+- With `IETF RFC 3986 Foundation Integration`, each type encodes as its text, except a port, which encodes as its number.
