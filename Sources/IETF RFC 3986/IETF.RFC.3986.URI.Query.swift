@@ -142,7 +142,7 @@ extension IETF.RFC.`3986`.URI.Query {
             }
         }
 
-        arr.indices.forEach { idx in
+        for idx in arr.indices {
             if arr[idx] == ASCII.Code.ampersand {
                 parsePair(pairStart, idx)
                 pairStart = idx &+ 1
