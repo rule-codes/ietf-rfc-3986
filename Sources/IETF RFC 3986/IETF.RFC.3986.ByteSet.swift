@@ -1,7 +1,7 @@
 import ASCII
 
 extension IETF.RFC.`3986` {
-    public struct ByteSet: Sendable {
+    @frozen public struct ByteSet: Sendable {
 
         @usableFromInline
         let low: UInt64

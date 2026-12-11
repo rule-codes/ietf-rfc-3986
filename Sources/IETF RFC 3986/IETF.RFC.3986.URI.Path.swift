@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI {
 
-    public struct Path: Sendable, Equatable, Hashable {
+    @frozen public struct Path: Sendable, Equatable, Hashable {
 
         public let segments: [String]
 
@@ -124,7 +124,6 @@ extension IETF.RFC.`3986`.URI.Path {
 
 extension IETF.RFC.`3986`.URI.Path {
 
-    /// A path of `segments`, joined by `/`, that starts with `/` when it is `.rooted`.
     public init(segments: [String], root: Root = .rooted) throws(Error) {
 
         for segment in segments {
@@ -179,7 +178,6 @@ extension IETF.RFC.`3986`.URI.Path {
         return Self(__unchecked: (), segments: newSegments, isAbsolute: isAbsolute)
     }
 
-    /// Whether the path starts with `/`.
     public var root: Root {
         isAbsolute ? .rooted : .unrooted
     }
@@ -223,7 +221,6 @@ extension IETF.RFC.`3986`.URI.Path: ExpressibleByArrayLiteral {
 
 extension IETF.RFC.`3986`.URI.Path {
 
-    /// The path with its dot segments removed (RFC 3986 §5.2.4).
     func removingDotSegments() -> Self {
         let text = IETF.RFC.`3986`.removeDotSegments(fromText: description)
         let isAbsolute = text.hasPrefix("/")

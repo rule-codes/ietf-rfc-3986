@@ -7,7 +7,7 @@ public import IETF_RFC_791
 
 extension IETF.RFC.`3986`.URI {
 
-    public enum Host: Sendable, Equatable, Hashable {
+    @frozen public enum Host: Sendable, Equatable, Hashable {
 
         case ipv4(IETF.RFC.`791`.IPv4.Address)
 

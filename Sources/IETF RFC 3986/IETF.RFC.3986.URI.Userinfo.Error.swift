@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI.Userinfo {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case invalidCharacter(_ value: String, byte: Byte, reason: String)
 

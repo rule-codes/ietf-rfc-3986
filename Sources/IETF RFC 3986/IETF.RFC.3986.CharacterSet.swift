@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`3986` {
 
-    public struct CharacterSet: Sendable, SetAlgebra {
+    @frozen public struct CharacterSet: Sendable, SetAlgebra {
 
         internal var characters: Set<Character>
 

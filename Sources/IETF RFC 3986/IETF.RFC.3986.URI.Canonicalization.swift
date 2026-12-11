@@ -1,5 +1,5 @@
 extension IETF.RFC.`3986`.URI {
-    public enum Canonicalization {}
+    @frozen public enum Canonicalization {}
 }
 
 #if Coder
@@ -7,10 +7,6 @@ extension IETF.RFC.`3986`.URI {
 
     extension IETF.RFC.`3986`.URI {
 
-        /// This URI with its host and port replaced by `authority`'s.
-        ///
-        /// The userinfo is kept: `authority`'s when it has one, otherwise this URI's, so
-        /// `https://user@example.com/` becomes `https://user@canonical.com/`.
         public func canonical(
             authority: IETF.RFC.`3986`.URI.Authority
         ) throws(IETF.RFC.`3986`.URI.Canonicalization.Error) -> IETF.RFC.`3986`.URI {
@@ -47,7 +43,6 @@ extension IETF.RFC.`3986`.URI {
 
 extension IETF.RFC.`3986`.URI.Canonicalization {
 
-    /// The authority `text` spells as `host` or `host:port`, with the reason it spells none.
     public static func authority(
         _ text: String
     ) throws(IETF.RFC.`3986`.URI.Canonicalization.Error) -> IETF.RFC.`3986`.URI.Authority {

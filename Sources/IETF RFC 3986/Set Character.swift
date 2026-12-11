@@ -1,6 +1,6 @@
 extension Set<Character> {
 
-    public enum URI {}
+    @frozen public enum URI {}
 }
 
 extension Set<Character>.URI {

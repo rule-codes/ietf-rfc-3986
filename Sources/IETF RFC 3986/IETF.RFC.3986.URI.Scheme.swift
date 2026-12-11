@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI {
 
-    public struct Scheme: Sendable, Equatable, Hashable {
+    @frozen public struct Scheme: Sendable, Equatable, Hashable {
 
         public let rawValue: String
 

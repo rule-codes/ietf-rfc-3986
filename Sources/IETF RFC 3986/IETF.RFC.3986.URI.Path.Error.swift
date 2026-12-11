@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI.Path {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case segmentContainsSeparator(_ segment: String)
 

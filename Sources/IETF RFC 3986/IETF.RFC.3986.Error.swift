@@ -1,6 +1,6 @@
 extension IETF.RFC.`3986` {
 
-    public enum Error: Swift::Error, Hashable, Sendable {
+    @frozen public enum Error: Swift::Error, Hashable, Sendable {
 
         case invalidURI(String)
 

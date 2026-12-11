@@ -8,7 +8,7 @@
 
     extension IETF.RFC.`3986`.URI.Host {
 
-        public struct Text: Serializer::Serializing {
+        @frozen public struct Text: Serializer::Serializing {
 
             public init() {}
         }

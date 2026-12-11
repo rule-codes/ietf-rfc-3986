@@ -1,7 +1,7 @@
 import Byte
 
 extension IETF.RFC.`3986`.URI.Authority {
-    public enum Error: Swift::Error, Sendable, Equatable, CustomStringConvertible {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable, CustomStringConvertible {
 
         case invalidUserinfo(String, underlying: any Swift::Error)
 

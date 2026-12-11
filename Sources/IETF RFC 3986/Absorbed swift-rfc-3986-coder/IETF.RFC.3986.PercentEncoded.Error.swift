@@ -1,6 +1,6 @@
 #if Coder
     extension IETF.RFC.`3986`.PercentEncoded {
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
             case expectedPercent
             case expectedHexDigit
         }

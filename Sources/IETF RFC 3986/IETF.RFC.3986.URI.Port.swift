@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI {
 
-    public struct Port: Sendable, Equatable, Hashable {
+    @frozen public struct Port: Sendable, Equatable, Hashable {
 
         public let value: UInt16
 

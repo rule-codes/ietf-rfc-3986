@@ -3,7 +3,7 @@ public import Byte
 
 extension IETF.RFC.`3986` {
 
-    public struct URI: Hashable, Sendable {
+    @frozen public struct URI: Hashable, Sendable {
         fileprivate let cache: Cache
     }
 }
@@ -496,7 +496,6 @@ extension IETF.RFC.`3986`.URI: Comparable {
 
 extension IETF.RFC.`3986` {
 
-    /// RFC 3986 Section 5.2.4 applied to `path`.
     public static func removeDotSegments(from path: URI.Path) -> URI.Path {
         path.removingDotSegments()
     }

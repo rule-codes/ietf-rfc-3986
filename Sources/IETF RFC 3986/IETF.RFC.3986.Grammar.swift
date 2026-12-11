@@ -1,5 +1,5 @@
 extension IETF.RFC.`3986` {
-    public enum Grammar {}
+    @frozen public enum Grammar {}
 }
 
 extension IETF.RFC.`3986`.Grammar {

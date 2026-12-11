@@ -5,8 +5,6 @@ import Testing
 enum `URI Delimiter Tests` {}
 
 extension `URI Delimiter Tests` {
-    /// RFC 3986 section 3 and Appendix B: the query starts at the first `?` before the first `#`,
-    /// and the fragment starts at the first `#`.
     @Suite
     struct `URI delimiters` {
 
@@ -93,9 +91,6 @@ extension `URI Delimiter Tests` {
             }
         }
 
-        /// `c#d` is the fragment Appendix B's expression selects, and `Fragment` refuses it, as it
-        /// refuses every `#`, so the accessor is nil. What must hold is that it costs the path and
-        /// query nothing, and that no part of it is taken for the fragment.
         @Test
         func `An unchecked second hash splits at the first and has no valid fragment`() {
             let uri = IETF.RFC.`3986`.URI(unchecked: "/a?b#c#d")

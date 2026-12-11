@@ -1,6 +1,6 @@
 extension IETF.RFC.`3986`.URI {
 
-    final class Cache: Sendable {
+    @usableFromInline final class Cache: Sendable {
         let value: String
         let components: ParsedComponents
 

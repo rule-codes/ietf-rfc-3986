@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI {
 
-    public struct Authority: Sendable, Equatable, Hashable {
+    @frozen public struct Authority: Sendable, Equatable, Hashable {
 
         public let userinfo: IETF.RFC.`3986`.URI.Userinfo?
 

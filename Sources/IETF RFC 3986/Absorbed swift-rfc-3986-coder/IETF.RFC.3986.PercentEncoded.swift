@@ -1,5 +1,5 @@
 #if Coder
     extension IETF.RFC.`3986` {
-        public enum PercentEncoded {}
+        @frozen public enum PercentEncoded {}
     }
 #endif
