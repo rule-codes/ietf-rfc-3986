@@ -17,8 +17,8 @@
             IETF.RFC.`3986`.URI.Scheme.serialize(scheme, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Scheme.serialize(scheme, into: &wire)
-            #expect(ascii.map(\.byte) == "https")
-            #expect(wire == "https")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "https"))
+            #expect(wire == [Byte](utf8: "https"))
             #expect(try type(of: scheme).coder.serialize(scheme) == [Byte](utf8: "https"))
         }
 
@@ -29,8 +29,8 @@
             IETF.RFC.`3986`.URI.Port.serialize(port, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Port.serialize(port, into: &wire)
-            #expect(ascii.map(\.byte) == "8080")
-            #expect(wire == "8080")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "8080"))
+            #expect(wire == [Byte](utf8: "8080"))
             #expect(try type(of: port).coder.serialize(port) == [Byte](utf8: "8080"))
         }
 
@@ -41,8 +41,8 @@
             IETF.RFC.`3986`.URI.Path.serialize(path, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Path.serialize(path, into: &wire)
-            #expect(ascii.map(\.byte) == "/a/b/c")
-            #expect(wire == "/a/b/c")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "/a/b/c"))
+            #expect(wire == [Byte](utf8: "/a/b/c"))
             #expect(try type(of: path).coder.serialize(path) == [Byte](utf8: "/a/b/c"))
         }
 
@@ -51,7 +51,7 @@
             let path = try IETF.RFC.`3986`.URI.Path("/")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.Path.serialize(path, into: &ascii)
-            #expect(ascii.map(\.byte) == "/")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "/"))
             #expect(try type(of: path).coder.serialize(path) == [Byte](utf8: "/"))
         }
 
@@ -62,8 +62,8 @@
             IETF.RFC.`3986`.URI.Query.serialize(query, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Query.serialize(query, into: &wire)
-            #expect(ascii.map(\.byte) == "a=1&b=2")
-            #expect(wire == "a=1&b=2")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "a=1&b=2"))
+            #expect(wire == [Byte](utf8: "a=1&b=2"))
             #expect(try type(of: query).coder.serialize(query) == [Byte](utf8: "a=1&b=2"))
         }
 
@@ -72,7 +72,7 @@
             let fragment = try IETF.RFC.`3986`.URI.Fragment("section-1")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.Fragment.serialize(fragment, into: &ascii)
-            #expect(ascii.map(\.byte) == "section-1")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "section-1"))
             #expect(try type(of: fragment).coder.serialize(fragment) == [Byte](utf8: "section-1"))
         }
 
@@ -81,7 +81,7 @@
             let userinfo = try IETF.RFC.`3986`.URI.Userinfo("user:pass")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.Userinfo.serialize(userinfo, into: &ascii)
-            #expect(ascii.map(\.byte) == "user:pass")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "user:pass"))
             #expect(try type(of: userinfo).coder.serialize(userinfo) == [Byte](utf8: "user:pass"))
         }
 
@@ -92,8 +92,8 @@
             IETF.RFC.`3986`.URI.Host.serialize(host, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Host.serialize(host, into: &wire)
-            #expect(ascii.map(\.byte) == "example.com")
-            #expect(wire == "example.com")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "example.com"))
+            #expect(wire == [Byte](utf8: "example.com"))
             #expect(try type(of: host).coder.serialize(host) == [Byte](utf8: "example.com"))
         }
 
@@ -102,7 +102,7 @@
             let host = try IETF.RFC.`3986`.URI.Host("192.168.1.1")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.Host.serialize(host, into: &ascii)
-            #expect(ascii.map(\.byte) == "192.168.1.1")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "192.168.1.1"))
             #expect(try type(of: host).coder.serialize(host) == [Byte](utf8: "192.168.1.1"))
         }
 
@@ -113,8 +113,8 @@
             IETF.RFC.`3986`.URI.Host.serialize(host, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Host.serialize(host, into: &wire)
-            #expect(ascii.map(\.byte) == "[::1]")
-            #expect(wire == "[::1]")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "[::1]"))
+            #expect(wire == [Byte](utf8: "[::1]"))
             #expect(try type(of: host).coder.serialize(host) == [Byte](utf8: "[::1]"))
         }
 
@@ -123,7 +123,7 @@
             let host = try IETF.RFC.`3986`.URI.Host("[fe80::1%25eth0]")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.Host.serialize(host, into: &ascii)
-            #expect(ascii.map(\.byte) == "[fe80::1%25eth0]")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "[fe80::1%25eth0]"))
             #expect(try type(of: host).coder.serialize(host) == [Byte](utf8: "[fe80::1%25eth0]"))
         }
 
@@ -150,8 +150,8 @@
             IETF.RFC.`3986`.URI.Authority.serialize(authority, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.Authority.serialize(authority, into: &wire)
-            #expect(ascii.map(\.byte) == "user@example.com:8080")
-            #expect(wire == "user@example.com:8080")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "user@example.com:8080"))
+            #expect(wire == [Byte](utf8: "user@example.com:8080"))
             #expect(try type(of: authority).coder.serialize(authority) == [Byte](utf8: "user@example.com:8080"))
         }
 
@@ -160,7 +160,7 @@
             let authority = try IETF.RFC.`3986`.URI.Authority("[2001:db8::1]:443")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.Authority.serialize(authority, into: &ascii)
-            #expect(ascii.map(\.byte) == "[2001:db8::1]:443")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "[2001:db8::1]:443"))
             #expect(try type(of: authority).coder.serialize(authority) == [Byte](utf8: "[2001:db8::1]:443"))
         }
 
@@ -171,8 +171,8 @@
             IETF.RFC.`3986`.URI.serialize(uri, into: &ascii)
             var wire: [Byte] = []
             IETF.RFC.`3986`.URI.serialize(uri, into: &wire)
-            #expect(ascii.map(\.byte) == "https://user@example.com:8080/path?query=value#frag")
-            #expect(wire == "https://user@example.com:8080/path?query=value#frag")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "https://user@example.com:8080/path?query=value#frag"))
+            #expect(wire == [Byte](utf8: "https://user@example.com:8080/path?query=value#frag"))
             #expect(try type(of: uri).coder.serialize(uri) == [Byte](utf8: "https://user@example.com:8080/path?query=value#frag"))
         }
 
@@ -181,7 +181,7 @@
             let uri = try IETF.RFC.`3986`.URI("http://[2001:db8::1]:443/path")
             var ascii: [ASCII.Code] = []
             IETF.RFC.`3986`.URI.serialize(uri, into: &ascii)
-            #expect(ascii.map(\.byte) == "http://[2001:db8::1]:443/path")
+            #expect(ascii.map(\.byte) == [Byte](utf8: "http://[2001:db8::1]:443/path"))
             #expect(try type(of: uri).coder.serialize(uri) == [Byte](utf8: "http://[2001:db8::1]:443/path"))
         }
     }
