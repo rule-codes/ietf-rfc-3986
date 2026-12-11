@@ -385,7 +385,15 @@ extension IETF.RFC.`3986`.URI {
         return IETF.RFC.`3986`.URI(unchecked: result)
     }
 
-    public func settingFragment(_ fragment: Fragment?) -> IETF.RFC.`3986`.URI {
+    public func settingPath(_ path: Path?) -> IETF.RFC.`3986`.URI {
+        rebuilt(path: path, query: query, fragment: fragment)
+    }
+
+    public func settingQuery(_ query: Query?) -> IETF.RFC.`3986`.URI {
+        rebuilt(path: path, query: query, fragment: fragment)
+    }
+
+    private func rebuilt(path: Path?, query: Query?, fragment: Fragment?) -> IETF.RFC.`3986`.URI {
         var result = ""
 
         if let uriScheme = scheme {
@@ -396,19 +404,23 @@ extension IETF.RFC.`3986`.URI {
             result += "//\(authorityText(host: uriHost, port: port))"
         }
 
-        if let uriPath = path {
-            result += uriPath.description
+        if let path {
+            result += path.description
         }
 
-        if let uriQuery = query {
-            result += "?\(uriQuery.description)"
+        if let query {
+            result += "?\(query.description)"
         }
 
-        if let newFragment = fragment {
-            result += "#\(newFragment.value)"
+        if let fragment {
+            result += "#\(fragment.value)"
         }
 
         return IETF.RFC.`3986`.URI(unchecked: result)
+    }
+
+    public func settingFragment(_ fragment: Fragment?) -> IETF.RFC.`3986`.URI {
+        rebuilt(path: path, query: query, fragment: fragment)
     }
 }
 
