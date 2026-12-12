@@ -568,7 +568,6 @@ extension IETF.RFC.`3986` {
     }
 
     public static func isValidHTTP(_ string: String) -> Bool {
-        guard isValidURI(string) else { return false }
         let uri: URI
         do throws(IETF.RFC.`3986`.Error) {
             uri = try URI(string)
