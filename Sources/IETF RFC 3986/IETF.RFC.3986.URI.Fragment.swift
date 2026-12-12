@@ -35,7 +35,7 @@ extension IETF.RFC.`3986`.URI.Fragment: Swift::RawRepresentable {
 extension IETF.RFC.`3986`.URI.Fragment {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)

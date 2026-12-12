@@ -39,7 +39,7 @@ extension IETF.RFC.`3986`.URI.Query: Swift::RawRepresentable {
 extension IETF.RFC.`3986`.URI.Query {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
@@ -174,7 +174,7 @@ extension IETF.RFC.`3986`.URI.Query {
             return "\(key)=\(value)"
         }.joined(separator: "&")
 
-        try self.init(ascii: queryString.utf8.map(Byte.init(bitPattern:)))
+        try self.init(ascii: queryString.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     internal init(unchecked parameters: [(String, String?)]) {
