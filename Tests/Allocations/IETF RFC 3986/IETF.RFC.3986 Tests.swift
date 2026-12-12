@@ -18,7 +18,7 @@
 
         @Test
         func `IETF.RFC.3986.URI.init(unchecked:) parses the text into its cache`() {
-            // CEILING: the URI keeps a cache object with the parsed components.
+            // CEILING: the URI keeps a cache object; filling it parses the text into its components.
             Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 5) { Benchmark.consume(URI(unchecked: "a")) }
         }
 
@@ -86,13 +86,13 @@
 
         @Test
         func `IETF.RFC.3986.URI.Userinfo.init(rawValue:) keeps its text`() {
-            // CEILING: the userinfo keeps its text and its parts.
+            // CEILING: the userinfo keeps its text, decoded from the checked bytes; the check allocates once more.
             Self.record("IETF.RFC.`3986`.URI.Userinfo.init(rawValue:)", expected: 2) { Benchmark.consume(URI.Userinfo(rawValue: "a")) }
         }
 
         @Test
-        func `IETF.RFC.3986.URI.Query.init(rawValue:) keeps its text and parameters`() {
-            // CEILING: the query keeps its text and the list of its parameters.
+        func `IETF.RFC.3986.URI.Query.init(rawValue:) keeps its text`() {
+            // CEILING: the query keeps its text, decoded from the checked bytes; the check allocates three times more.
             Self.record("IETF.RFC.`3986`.URI.Query.init(rawValue:)", expected: 4) { Benchmark.consume(URI.Query(rawValue: "a")) }
         }
 
