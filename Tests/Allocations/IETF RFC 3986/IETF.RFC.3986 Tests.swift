@@ -25,7 +25,13 @@
         @Test
         func `IETF.RFC.3986.URI.Absolute.init(_:) parses the text`() {
             // CEILING: parsing builds the cache of the URI it checks.
-            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_:)", expected: 2) { Benchmark.consume(try? URI.Absolute(Self.uri)) }
+            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_:)", expected: 2) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try URI.Absolute(Self.uri))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
         }
 
         @Test
@@ -43,13 +49,25 @@
         @Test
         func `IETF.RFC.3986.URI.resolve(_:) builds the resolved URI`() {
             // CEILING: resolution parses the reference, merges the paths and builds a new URI.
-            Self.record("IETF.RFC.`3986`.URI.resolve(_:)", expected: 10) { Benchmark.consume(try? Self.uri.resolve(Self.uri)) }
+            Self.record("IETF.RFC.`3986`.URI.resolve(_:)", expected: 10) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try Self.uri.resolve(Self.uri))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
         }
 
         @Test
         func `IETF.RFC.3986.URI./(_:_:) appends a segment and builds a new URI`() {
             // CEILING: appending resolves the segment against the URI and builds a new URI.
-            Self.record("IETF.RFC.`3986`.URI./(_:_:)", expected: 10) { Benchmark.consume(try? (Self.uri / Self.uri)) }
+            Self.record("IETF.RFC.`3986`.URI./(_:_:)", expected: 10) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try Self.uri / Self.uri)
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
         }
 
         @Test
@@ -68,7 +86,11 @@
         func `IETF.RFC.3986.URI.Canonicalization.authority(_:) builds the canonical authority`() {
             // CEILING: canonicalization parses and rebuilds the authority's text.
             Self.record("IETF.RFC.`3986`.URI.Canonicalization.authority(_:)", expected: 5) {
-                Benchmark.consume(try? URI.Canonicalization.authority("a"))
+                do throws(URI.Canonicalization.Error) {
+                    Benchmark.consume(try URI.Canonicalization.authority("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
