@@ -214,8 +214,8 @@ extension IETF.RFC.`3986` {
                 if hiIndex < bytes.endIndex {
                     let loIndex = bytes.index(after: hiIndex)
                     if loIndex < bytes.endIndex,
-                        let hiVal = hexDigitValue(ASCII.Code(bytes[hiIndex])),
-                        let loVal = hexDigitValue(ASCII.Code(bytes[loIndex]))
+                        let hiVal = hexDigitValue(bytes[hiIndex]),
+                        let loVal = hexDigitValue(bytes[loIndex])
                     {
                         result.append((hiVal << 4) | loVal)
                         index = bytes.index(after: loIndex)
@@ -238,9 +238,9 @@ extension IETF.RFC.`3986` {
     }
 
     @inlinable
-    package static func hexDigitValue(_ code: ASCII.Code) -> UInt8? {
-
-        ASCII.Hexadecimal.value(code)
+    package static func hexDigitValue(_ byte: UInt8) -> UInt8? {
+        guard ASCII.Classification.isHexDigit(byte) else { return nil }
+        return ASCII.Hexadecimal.value(ASCII.Code(unchecked: Byte(bitPattern: byte)))
     }
 }
 

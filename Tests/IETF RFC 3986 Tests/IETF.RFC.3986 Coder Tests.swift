@@ -239,6 +239,15 @@
             }
         }
 
+        @Test(arguments: [UInt8(0x80), UInt8(0xFF)])
+        func `rejects an octet of 0x80 or more as a hexadecimal digit`(octet: UInt8) {
+            var input: ArraySlice<Byte> = [Byte(bitPattern: 0x25), Byte(bitPattern: octet), Byte(bitPattern: 0x30)][...]
+            #expect(throws: IETF.RFC.`3986`.PercentEncoded.Error.expectedHexDigit) {
+                try IETF.RFC.`3986`.PercentEncoded.coder.parse(&input)
+            }
+            #expect(input.count == 3)
+        }
+
         @Test
         func `rejects a truncated triplet and restores the cursor`() {
             var input = [Byte](utf8: "%2")[...]

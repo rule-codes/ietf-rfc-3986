@@ -92,6 +92,13 @@ extension `Percent Encoding Tests` {
             #expect(String(decoding: decoded, as: UTF8.self) == "café")
         }
 
+        @Test(arguments: [UInt8(0x80), UInt8(0xFF)])
+        func `Decoding keeps a percent followed by an octet of 0x80 or more`(octet: UInt8) {
+            let input: [UInt8] = [0x25, octet, 0x30, octet]
+
+            #expect(IETF.RFC.`3986`.percentDecode(input) == input)
+        }
+
         @Test
         func `Decoding an empty sequence`() {
             #expect(IETF.RFC.`3986`.percentDecode(Array("".utf8)).isEmpty)

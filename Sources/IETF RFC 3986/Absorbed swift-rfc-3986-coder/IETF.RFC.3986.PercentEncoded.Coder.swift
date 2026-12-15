@@ -26,11 +26,11 @@
                 input.seek(to: start)
                 throw .expectedPercent
             }
-            guard let first = input.next(), let high = ASCII.Hexadecimal.value(ASCII.Code(unchecked: first)) else {
+            guard let first = input.next(), let high = IETF.RFC.`3986`.hexDigitValue(first.bitPattern) else {
                 input.seek(to: start)
                 throw .expectedHexDigit
             }
-            guard let second = input.next(), let low = ASCII.Hexadecimal.value(ASCII.Code(unchecked: second)) else {
+            guard let second = input.next(), let low = IETF.RFC.`3986`.hexDigitValue(second.bitPattern) else {
                 input.seek(to: start)
                 throw .expectedHexDigit
             }
