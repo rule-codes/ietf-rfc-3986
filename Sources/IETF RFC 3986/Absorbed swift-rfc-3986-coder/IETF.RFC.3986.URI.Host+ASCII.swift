@@ -22,7 +22,7 @@
             case .ipv6(let scopedAddress):
                 buffer.append(ASCII.Code.leftBracket)
                 var codes: [ASCII.Code] = []
-                IETF.RFC.`4291`.IPv6.Address.Text.Canonical().serialize(scopedAddress.address, into: &codes)
+                IETF.RFC.`5952`.Canonical().serialize(scopedAddress.address, into: &codes)
                 buffer.append(contentsOf: codes)
                 if let zone = scopedAddress.zone {
                     buffer.append(ASCII.Code.percentSign)
