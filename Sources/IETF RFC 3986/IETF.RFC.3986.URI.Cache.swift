@@ -57,6 +57,8 @@ extension IETF.RFC.`3986`.URI.Cache {
 
 extension IETF.RFC.`3986`.URI.Cache {
 
+    // swift-linter:disable:next raw concept
+    // REASON: this scan is what validates URI text into a URI; its input is the text that is not yet a URI.
     fileprivate static func parseURI(_ uri: String) -> ParsedComponents {
         var scheme: String?
         var authority: String?

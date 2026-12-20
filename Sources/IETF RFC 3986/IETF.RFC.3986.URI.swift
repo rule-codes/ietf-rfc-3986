@@ -100,6 +100,8 @@ extension IETF.RFC.`3986`.URI {
         return cache.components.host
     }
 
+    // swift-linter:disable:next raw concept
+    // REASON: this assembles the text of a URI; the host here is the host text as it is written into that text.
     fileprivate func authorityText(host: String, port: Port?) -> String {
         var text = ""
         if let userinfo {
@@ -512,6 +514,8 @@ extension IETF.RFC.`3986` {
         path.removingDotSegments()
     }
 
+    // swift-linter:disable:next raw concept
+    // REASON: RFC 3986 section 5.2.4 works on path text; URI.Path.removingDotSegments is built on it, so a Path cannot be its input.
     static func removeDotSegments(fromText path: String) -> String {
         var input = path
         var output = ""
