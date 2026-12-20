@@ -5,7 +5,7 @@ import Testing
 enum `URI Concurrent Reading Tests` {}
 
 extension `URI Concurrent Reading Tests` {
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `Reading URI components concurrently` {
 
         struct Components: Equatable, Sendable {

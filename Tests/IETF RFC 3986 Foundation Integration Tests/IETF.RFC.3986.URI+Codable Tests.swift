@@ -3,7 +3,7 @@ import IETF_RFC_3986
 import IETF_RFC_3986_Foundation_Integration
 import Testing
 
-@Suite
+@Suite(.timeLimit(.minutes(1)))
 struct `IETF.RFC.3986.URI+Codable Tests` {
 
     @Test
