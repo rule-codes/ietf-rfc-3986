@@ -1,7 +1,7 @@
 import ASCII
 
 extension IETF.RFC.`3986` {
-    @frozen public struct ByteSet: Sendable {
+    @frozen public struct ByteSet {
 
         @usableFromInline
         let low: UInt64
@@ -31,3 +31,6 @@ extension IETF.RFC.`3986` {
         }
     }
 }
+
+extension IETF.RFC.`3986`.ByteSet: Swift.Equatable {}
+extension IETF.RFC.`3986`.ByteSet: Swift.Hashable {}

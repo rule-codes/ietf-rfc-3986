@@ -27,6 +27,19 @@ struct `IETF.RFC.3986.URI+Codable Tests` {
     }
 
     @Test
+    func `an absolute uri codes as its text form, and a relative one is refused`() throws {
+        let uri = try IETF.RFC.`3986`.URI.Absolute("https://example.com/a")
+
+        let encoded = try JSONEncoder().encode(uri)
+
+        #expect(String(decoding: encoded, as: UTF8.self) == #""https:\/\/example.com\/a""#)
+        #expect(try JSONDecoder().decode(IETF.RFC.`3986`.URI.Absolute.self, from: encoded) == uri)
+        #expect(throws: IETF.RFC.`3986`.Error.self) {
+            try JSONDecoder().decode(IETF.RFC.`3986`.URI.Absolute.self, from: Data(#""\/a""#.utf8))
+        }
+    }
+
+    @Test
     func `a path codes as its text form`() async throws {
         let path = try IETF.RFC.`3986`.URI.Path("/users/42")
 

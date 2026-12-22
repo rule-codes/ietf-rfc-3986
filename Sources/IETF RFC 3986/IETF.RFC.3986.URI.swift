@@ -1,9 +1,15 @@
-import ASCII
 public import Byte
+
+#if Coder
+    public import ASCII
+    public import Binary
+#else
+    import ASCII
+#endif
 
 extension IETF.RFC.`3986` {
 
-    @frozen public struct URI: Hashable, Sendable {
+    @frozen public struct URI: Hashable {
         fileprivate let cache: Cache
     }
 }
@@ -519,7 +525,7 @@ extension IETF.RFC.`3986` {
     // swift-linter:disable:next raw concept
     // REASON: RFC 3986 section 5.2.4 works on path text; URI.Path.removingDotSegments is built on it, so a Path cannot be its input.
     static func removeDotSegments(fromText path: String) -> String {
-        var input = path[...]
+        var input = Substring(path)
         var output = ""
         output.reserveCapacity(path.utf8.count)
 
@@ -557,14 +563,30 @@ extension IETF.RFC.`3986` {
         string.isEmpty || IETF.RFC.`3986`.URI.Cache._parseAndValidate(string) != nil
     }
 
-    public static func isValidHTTP<Representable: URIRepresentable>(_ uri: Representable) -> Bool {
-        guard let scheme = uri.uri.scheme else { return false }
-        return scheme.value == "http" || scheme.value == "https"
-    }
-
     public static func isValidHTTP(_ string: String) -> Bool {
         guard let scheme = URI.Cache._parseAndValidate(string)?.scheme else { return false }
         let name = Grammar.lowercased(String(scheme))
         return name == "http" || name == "https"
     }
 }
+
+#if Coder
+    extension IETF.RFC.`3986`.URI: ASCII.Parseable {}
+
+    extension IETF.RFC.`3986`.URI: ASCII.Serializable, Binary.Serializable {
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == ASCII.Code {
+            for byte in value.description.utf8 { buffer.append(ASCII.Code(byte)) }
+        }
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            buffer.append(contentsOf: value.description.utf8.lazy.map(Byte.init(bitPattern:)))
+        }
+    }
+#endif

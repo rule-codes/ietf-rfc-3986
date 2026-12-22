@@ -1,6 +1,6 @@
 extension IETF.RFC.`3986`.URI.Path {
 
-    @frozen public enum Root: Sendable, Hashable {
+    @frozen public enum Root: Hashable {
 
         case rooted
 

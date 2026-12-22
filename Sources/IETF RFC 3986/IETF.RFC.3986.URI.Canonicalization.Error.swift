@@ -4,3 +4,5 @@ extension IETF.RFC.`3986`.URI.Canonicalization {
         case port(Port)
     }
 }
+
+extension IETF.RFC.`3986`.URI.Canonicalization.Error: Swift.Hashable {}

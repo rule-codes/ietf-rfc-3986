@@ -1,6 +1,6 @@
 extension IETF.RFC.`3986`.URI {
 
-    @frozen public struct Absolute: Hashable, Sendable {
+    @frozen public struct Absolute: Hashable {
 
         public let uri: IETF.RFC.`3986`.URI
 

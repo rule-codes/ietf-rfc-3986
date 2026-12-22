@@ -2,7 +2,7 @@ public import Byte
 
 extension IETF.RFC.`3986`.URI.Fragment {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case containsHash(_ value: String)
 
@@ -26,3 +26,5 @@ extension IETF.RFC.`3986`.URI.Fragment.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`3986`.URI.Fragment.Error: Swift.Hashable {}

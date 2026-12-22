@@ -108,4 +108,3 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3986.URI.Userinfo.Error` (enum)
 - `IETF.RFC.3986.URI.Userinfo.RawValue` (typealias)
 - `IETF.RFC.3986.URIRepresentable` (protocol)
-- `Set.URI` (enum)

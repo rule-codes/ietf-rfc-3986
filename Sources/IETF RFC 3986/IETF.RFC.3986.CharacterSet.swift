@@ -2,7 +2,7 @@ public import ASCII
 
 extension IETF.RFC.`3986` {
 
-    @frozen public struct CharacterSet: Sendable, SetAlgebra {
+    @frozen public struct CharacterSet: SetAlgebra {
 
         internal var characters: Set<Character>
 
@@ -285,3 +285,5 @@ extension IETF.RFC.`3986` {
         return result
     }
 }
+
+extension IETF.RFC.`3986`.CharacterSet: Swift.Hashable {}

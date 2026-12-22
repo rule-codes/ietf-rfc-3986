@@ -1,8 +1,13 @@
 public import Byte
 
+#if Coder
+    public import ASCII
+    public import Binary
+#endif
+
 extension IETF.RFC.`3986`.URI {
 
-    @frozen public struct Userinfo: Sendable, Equatable, Hashable {
+    @frozen public struct Userinfo: Equatable, Hashable {
 
         public let rawValue: String
 
@@ -93,3 +98,24 @@ extension IETF.RFC.`3986`.URI.Userinfo {
         return afterColon < rawValue.endIndex ? String(rawValue[afterColon...]) : nil
     }
 }
+
+#if Coder
+    extension IETF.RFC.`3986`.URI.Userinfo: ASCII.Parseable {}
+
+    extension IETF.RFC.`3986`.URI.Userinfo: ASCII.Serializable, Binary.Serializable {
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == ASCII.Code {
+            for byte in value.description.utf8 { buffer.append(ASCII.Code(byte)) }
+        }
+
+        public static func serialize<Buffer: RangeReplaceableCollection>(
+            _ value: Self,
+            into buffer: inout Buffer
+        ) where Buffer.Element == Byte {
+            for byte in value.description.utf8 { buffer.append(Byte(bitPattern: byte)) }
+        }
+    }
+#endif

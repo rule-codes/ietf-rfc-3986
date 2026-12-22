@@ -105,7 +105,8 @@ extension IETF.RFC.`3986`.Grammar {
 
     static func notASCII<Bytes: Swift::Collection>(_ unit: UInt8, in bytes: Bytes) -> Byte
     where Bytes.Element == Byte {
-        bytes.first { $0.bitPattern >= 0x80 } ?? Byte(bitPattern: unit)
+        for byte in bytes where byte.bitPattern >= 0x80 { return byte }
+        return Byte(bitPattern: unit)
     }
 
     static func defect<Bytes: Swift::Collection>(

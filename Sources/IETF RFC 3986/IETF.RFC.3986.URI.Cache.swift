@@ -55,7 +55,7 @@ extension IETF.RFC.`3986`.URI.Cache {
         var query: Substring?
         var fragment: Substring?
 
-        var remaining = uri[...]
+        var remaining = Substring(uri)
 
         if let fragmentIndex = remaining.firstIndex(of: "#") {
             fragment = remaining[remaining.index(after: fragmentIndex)...]
