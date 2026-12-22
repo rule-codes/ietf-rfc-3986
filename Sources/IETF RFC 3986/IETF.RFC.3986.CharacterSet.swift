@@ -229,6 +229,11 @@ extension IETF.RFC.`3986` {
         return result
     }
 
+    public static func percentDecodedText(_ text: some StringProtocol) -> String? {
+        guard Grammar.isGrammarValid(text.utf8, allowedRawByte: { _ in true }) else { return nil }
+        return String(validating: percentDecode(text.utf8), as: UTF8.self)
+    }
+
     @inlinable
     package static func hexDigit(_ nibble: UInt8) -> UInt8 {
         guard nibble < 10 else {

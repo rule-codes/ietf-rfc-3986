@@ -147,3 +147,20 @@ extension `Percent Encoding Tests` {
         }
     }
 }
+
+extension `Percent Encoding Tests` {
+    @Suite
+    struct `Percent-decoding a text` {
+
+        @Test
+        func `decodes the bytes as UTF-8`() {
+            #expect(IETF.RFC.`3986`.percentDecodedText("p%3ass%2F%C3%A9") == "p:ss/é")
+            #expect(IETF.RFC.`3986`.percentDecodedText("plain") == "plain")
+        }
+
+        @Test(arguments: ["%", "%2", "a%2", "%zz", "%ff"])
+        func `refuses a bad escape and bytes that are no UTF-8`(text: String) {
+            #expect(IETF.RFC.`3986`.percentDecodedText(text) == nil)
+        }
+    }
+}

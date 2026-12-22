@@ -73,6 +73,10 @@ extension IETF.RFC.`3986`.URI {
         cache.host
     }
 
+    public var writtenHost: Substring? {
+        cache.components.host
+    }
+
     public var port: Port? {
         cache.port
     }

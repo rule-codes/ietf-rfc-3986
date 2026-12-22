@@ -377,3 +377,16 @@ extension `URI Tests` {
         }
     }
 }
+
+extension `URI Tests` {
+    @Suite
+    struct `URI Written Host` {
+
+        @Test
+        func `keeps the case and the escapes of the host`() throws {
+            #expect(try IETF.RFC.`3986`.URI("x://u@%2FVar%2FRun:1/d").writtenHost == "%2FVar%2FRun")
+            #expect(try IETF.RFC.`3986`.URI("x://[::1]:1").writtenHost == "[::1]")
+            #expect(try IETF.RFC.`3986`.URI("x:///d").writtenHost == nil)
+        }
+    }
+}
