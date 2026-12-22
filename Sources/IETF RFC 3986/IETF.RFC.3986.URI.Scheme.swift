@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 
 extension IETF.RFC.`3986`.URI {
@@ -11,7 +10,7 @@ extension IETF.RFC.`3986`.URI {
             __unchecked _: Void,
             rawValue: String
         ) {
-            self.rawValue = rawValue.lowercased()
+            self.rawValue = IETF.RFC.`3986`.Grammar.lowercased(rawValue)
         }
     }
 }
@@ -42,58 +41,36 @@ extension IETF.RFC.`3986`.URI.Scheme: CustomStringConvertible {
 extension IETF.RFC.`3986`.URI.Scheme {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard let firstByte = bytes.first else {
+        try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
+    }
+
+    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        guard let first = text.utf8.first else {
             throw Error.empty
         }
-
-        let firstCode: ASCII.Code
-        do throws(ASCII.Code.Error) {
-            firstCode = try ASCII.Code(firstByte)
-        } catch {
-            switch error {
-            case .notASCII(let badByte):
-                throw Error.invalidStart(String(decoding: bytes, as: UTF8.self), byte: badByte)
-            }
+        guard first < 0x80 else {
+            throw Error.invalidStart(text, byte: IETF.RFC.`3986`.Grammar.notASCII(first, in: bytes))
         }
-        guard firstCode.isLetter else {
-            throw Error.invalidStart(String(decoding: bytes, as: UTF8.self), byte: firstCode.byte)
+        guard IETF.RFC.`3986`.Grammar.isAlpha(first) else {
+            throw Error.invalidStart(text, byte: Byte(bitPattern: first))
         }
 
-        for byte in bytes.dropFirst() {
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(byte)
-            } catch {
-                switch error {
-                case .notASCII(let badByte):
-                    throw Error.invalidCharacter(
-                        String(decoding: bytes, as: UTF8.self),
-                        byte: badByte,
-                        reason: "Only letters, digits, +, -, . allowed"
-                    )
-                }
-            }
-            let valid =
-                code.isLetter
-                || code.isDigit
-                || code == ASCII.Code.plusSign
-                || code == ASCII.Code.hyphen
-                || code == ASCII.Code.period
-            guard valid else {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte,
-                    reason: "Only letters, digits, +, -, . allowed"
-                )
-            }
+        if let unit = text.utf8.first(where: { !IETF.RFC.`3986`.Grammar.isSchemeChar($0) }) {
+            throw Error.invalidCharacter(
+                text,
+                byte: unit < 0x80 ? Byte(bitPattern: unit) : IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
+                reason: "Only letters, digits, +, -, . allowed"
+            )
         }
 
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
+        self.init(__unchecked: (), rawValue: text)
     }
 }
 

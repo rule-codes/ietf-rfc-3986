@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 
 extension IETF.RFC.`3986`.URI {
@@ -20,44 +19,22 @@ extension IETF.RFC.`3986`.URI.Port {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard !bytes.isEmpty else {
+        let text = String(decoding: bytes, as: UTF8.self)
+        guard !text.isEmpty else {
             throw Error.empty
         }
 
         var result: UInt32 = 0
-
-        for byte in bytes {
-
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(byte)
-            } catch {
-                switch error {
-                case .notASCII(let badByte):
-                    throw Error.invalidCharacter(
-                        String(decoding: bytes, as: UTF8.self),
-                        byte: badByte
-                    )
-                }
+        for unit in text.utf8 {
+            guard unit < 0x80 else {
+                throw Error.invalidCharacter(text, byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes))
             }
-            guard code.isDigit else {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte
-                )
+            guard (0x30...0x39).contains(unit) else {
+                throw Error.invalidCharacter(text, byte: Byte(bitPattern: unit))
             }
-
-            guard let digitValue = ASCII.Decimal.value(code) else {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte
-                )
-            }
-            let digit = UInt32(digitValue)
-            result = result * 10 + digit
-
+            result = result * 10 + UInt32(unit - 0x30)
             guard result <= UInt32(UInt16.max) else {
-                throw Error.overflow(String(decoding: bytes, as: UTF8.self))
+                throw Error.overflow(text)
             }
         }
 

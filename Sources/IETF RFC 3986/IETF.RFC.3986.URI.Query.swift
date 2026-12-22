@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 
 extension IETF.RFC.`3986`.URI {
@@ -39,118 +38,79 @@ extension IETF.RFC.`3986`.URI.Query: Swift::RawRepresentable {
 extension IETF.RFC.`3986`.URI.Query {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
+    }
 
-        if bytes.isEmpty {
-            self.init(__unchecked: (), rawValue: "", parameters: [])
-            return
+    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        switch IETF.RFC.`3986`.Grammar.defect(
+            in: text,
+            decodedFrom: bytes,
+            allowedRawByte: { $0 != 0x0A && $0 != 0x0D && $0 != 0x23 }
+        ) {
+        case nil:
+            self.init(__unchecked: (), rawValue: text, parameters: Self.parameters(of: text))
+
+        case .notASCII(let byte):
+            throw Error.invalidCharacter(text, byte: byte, reason: "non-ASCII byte in query")
+
+        case .percentEncoding(let reason):
+            throw Error.invalidPercentEncoding(text, reason: reason)
+
+        case .refused(let byte):
+            throw Error.invalidCharacter(
+                text,
+                byte: byte,
+                reason: byte.bitPattern == 0x23
+                    ? "Query cannot contain '#' (use for fragment instead)"
+                    : "Query cannot contain newlines"
+            )
         }
+    }
 
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var codes: [ASCII.Code] = []
-            codes.reserveCapacity(bytes.count)
-            for byte in bytes {
-                codes.append(try ASCII.Code(byte))
-            }
-            arr = codes
-        } catch {
-            switch error {
-            case .notASCII(let byte):
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: byte,
-                    reason: "non-ASCII byte in query"
-                )
-            }
-        }
-
-        var i = 0
-        while i < arr.count {
-            let code = arr[i]
-
-            if code == ASCII.Code.percentSign {
-                let next1 = i + 1
-                guard next1 < arr.count else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "'%' must be followed by 2 hex digits"
-                    )
-                }
-                let next2 = next1 + 1
-                guard next2 < arr.count else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "'%' must be followed by 2 hex digits"
-                    )
-                }
-
-                guard arr[next1].isHexDigit && arr[next2].isHexDigit else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "Invalid hex digits after '%'"
-                    )
-                }
-
-                i = next2 + 1
-                continue
-            }
-
-            if code == ASCII.Code.lf || code == ASCII.Code.cr {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte,
-                    reason: "Query cannot contain newlines"
-                )
-            }
-
-            if code == ASCII.Code.numberSign {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte,
-                    reason: "Query cannot contain '#' (use for fragment instead)"
-                )
-            }
-
-            i += 1
-        }
-
-        let queryString = String(decoding: bytes, as: UTF8.self)
-
+    private static func parameters(of text: String) -> [(key: String, value: String?)] {
+        guard !text.isEmpty else { return [] }
+        let units = text.utf8
         var parameters: [(key: String, value: String?)] = []
-        var pairStart = 0
+        parameters.reserveCapacity(units.count { $0 == 0x26 } + 1)
 
-        func parsePair(_ lo: Int, _ hi: Int) {
-            guard lo < hi else { return }
+        var start = units.startIndex
+        while true {
+            let end = units[start...].firstIndex(of: 0x26) ?? units.endIndex
+            if start < end {
+                if let equals = units[start..<end].firstIndex(of: 0x3D) {
+                    parameters.append(
+                        (String(text[start..<equals]), String(text[units.index(after: equals)..<end]))
+                    )
+                } else {
+                    parameters.append((String(text[start..<end]), nil))
+                }
+            }
+            guard end < units.endIndex else { return parameters }
+            start = units.index(after: end)
+        }
+    }
 
-            let eqIdx = arr[lo..<hi].firstIndex(of: ASCII.Code.equalsSign)
-
-            if let eq = eqIdx {
-                let key = String(decoding: arr[lo..<eq].lazy.map({ $0.underlying }), as: UTF8.self)
-                let value = String(
-                    decoding: arr[(eq &+ 1)..<hi].lazy.map({ $0.underlying }),
-                    as: UTF8.self
-                )
-                parameters.append((key, value))
-            } else {
-                let key = String(decoding: arr[lo..<hi].lazy.map({ $0.underlying }), as: UTF8.self)
-                parameters.append((key, nil))
+    private static func text(of parameters: [(key: String, value: String?)]) -> String {
+        var text = ""
+        text.reserveCapacity(
+            parameters.reduce(0) { $0 + $1.key.utf8.count + ($1.value.map { $0.utf8.count + 1 } ?? 0) + 1 }
+        )
+        for (index, parameter) in parameters.enumerated() {
+            if index > 0 { text += "&" }
+            text += parameter.key
+            if let value = parameter.value {
+                text += "="
+                text += value
             }
         }
-
-        for idx in arr.indices {
-            if arr[idx] == ASCII.Code.ampersand {
-                parsePair(pairStart, idx)
-                pairStart = idx &+ 1
-            }
-        }
-        parsePair(pairStart, arr.count)
-
-        self.init(__unchecked: (), rawValue: queryString, parameters: parameters)
+        return text
     }
 }
 
@@ -163,41 +123,16 @@ extension IETF.RFC.`3986`.URI.Query: CustomStringConvertible {
 
 extension IETF.RFC.`3986`.URI.Query {
 
-    private var _legacyParameters: [(key: String, value: String?)] { parameters }
-
     public init(_ parameters: [(String, String?)] = []) throws(Error) {
-
-        let queryString = parameters.map { key, value in
-            guard let value else {
-                return key
-            }
-            return "\(key)=\(value)"
-        }.joined(separator: "&")
-
-        try self.init(ascii: queryString.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(Self.text(of: parameters.map { (key: $0.0, value: $0.1) }))
     }
 
-    internal init(unchecked parameters: [(String, String?)]) {
-        let queryString = parameters.map { key, value in
-            guard let value else {
-                return key
-            }
-            return "\(key)=\(value)"
-        }.joined(separator: "&")
-        self.init(
-            __unchecked: (),
-            rawValue: queryString,
-            parameters: parameters.map { (key: $0.0, value: $0.1) }
-        )
+    internal init(unchecked parameters: [(key: String, value: String?)]) {
+        self.init(__unchecked: (), rawValue: Self.text(of: parameters), parameters: parameters)
     }
 
     public var string: String {
-        parameters.map { key, value in
-            guard let value else {
-                return key
-            }
-            return "\(key)=\(value)"
-        }.joined(separator: "&")
+        Self.text(of: parameters)
     }
 
     public var isEmpty: Bool {
@@ -209,7 +144,11 @@ extension IETF.RFC.`3986`.URI.Query {
     }
 
     public subscript(key: String) -> [String?] {
-        parameters.filter { $0.key == key }.map { $0.value }
+        var values: [String?] = []
+        for parameter in parameters where parameter.key == key {
+            values.append(parameter.value)
+        }
+        return values
     }
 
     public func first(for key: some StringProtocol) -> String? {
@@ -231,7 +170,7 @@ extension IETF.RFC.`3986`.URI.Query {
     }
 
     public var keys: Set<String> {
-        Set(parameters.map { $0.key })
+        Set(parameters.lazy.map { $0.key })
     }
 }
 
@@ -258,7 +197,7 @@ extension IETF.RFC.`3986`.URI.Query: Swift::Collection {
 
 extension IETF.RFC.`3986`.URI.Query: ExpressibleByArrayLiteral {
 
-    public init(arrayLiteral elements: (String, String?)...) {
+    public init(arrayLiteral elements: (key: String, value: String?)...) {
         self.init(unchecked: elements)
     }
 }
@@ -266,7 +205,7 @@ extension IETF.RFC.`3986`.URI.Query: ExpressibleByArrayLiteral {
 extension IETF.RFC.`3986`.URI.Query: ExpressibleByDictionaryLiteral {
 
     public init(dictionaryLiteral elements: (String, String)...) {
-        self.init(unchecked: elements.map { ($0, $1 as String?) })
+        self.init(unchecked: elements.map { (key: $0, value: $1) })
     }
 }
 

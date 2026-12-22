@@ -35,163 +35,64 @@ extension IETF.RFC.`3986`.URI.Authority {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        let string = String(decoding: bytes, as: UTF8.self)
-        var remaining = string
+        try self.init(String(decoding: bytes, as: UTF8.self))
+    }
+
+    public init(_ string: some StringProtocol) throws(Error) {
+        let text = String(string)
+        var remaining = text[...]
 
         let userinfo: IETF.RFC.`3986`.URI.Userinfo?
         if let atIndex = remaining.firstIndex(of: "@") {
-            let userinfoString = String(remaining[..<atIndex])
             do throws(IETF.RFC.`3986`.URI.Userinfo.Error) {
-                userinfo = try IETF.RFC.`3986`.URI.Userinfo(userinfoString)
+                userinfo = try IETF.RFC.`3986`.URI.Userinfo(remaining[..<atIndex])
             } catch {
-                throw Error.invalidUserinfo(userinfoString, underlying: error)
+                throw Error.invalidUserinfo(String(remaining[..<atIndex]), underlying: error)
             }
-            remaining = String(remaining[remaining.index(after: atIndex)...])
+            remaining = remaining[remaining.index(after: atIndex)...]
         } else {
             userinfo = nil
         }
 
-        let port: IETF.RFC.`3986`.URI.Port?
-        let host: IETF.RFC.`3986`.URI.Host
-
+        let hostText: Substring
+        let portText: Substring?
         if remaining.hasPrefix("[") {
-
             guard let closeBracket = remaining.firstIndex(of: "]") else {
-                throw Error.unterminatedIPv6(string)
+                throw Error.unterminatedIPv6(text)
             }
-
-            let hostString = String(remaining[...closeBracket])
-            remaining = String(remaining[remaining.index(after: closeBracket)...])
-
-            if remaining.hasPrefix(":") {
-                let portString = String(remaining.dropFirst())
-                guard let portNumber = UInt16(portString) else {
-                    throw Error.invalidPort(portString)
-                }
-                let portValue = IETF.RFC.`3986`.URI.Port(portNumber)
-                port = portValue
-            } else if !remaining.isEmpty {
-                throw Error.invalidCharactersAfterIPv6(remaining)
-            } else {
-                port = nil
+            hostText = remaining[...closeBracket]
+            let suffix = remaining[remaining.index(after: closeBracket)...]
+            guard suffix.isEmpty || suffix.hasPrefix(":") else {
+                throw Error.invalidCharactersAfterIPv6(String(suffix))
             }
-
-            do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                host = try IETF.RFC.`3986`.URI.Host(hostString)
-            } catch {
-                throw Error.invalidHost(hostString, underlying: error)
-            }
+            portText = suffix.isEmpty ? nil : suffix.dropFirst()
+        } else if let colonIndex = remaining.lastIndex(of: ":") {
+            hostText = remaining[..<colonIndex]
+            portText = remaining[remaining.index(after: colonIndex)...]
         } else {
+            hostText = remaining
+            portText = nil
+        }
 
-            if let colonIndex = remaining.lastIndex(of: ":") {
-                let hostString = String(remaining[..<colonIndex])
-                let portString = String(remaining[remaining.index(after: colonIndex)...])
-
-                guard let portNumber = UInt16(portString) else {
-                    throw Error.invalidPort(portString)
-                }
-                let portValue = IETF.RFC.`3986`.URI.Port(portNumber)
-
-                do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                    host = try IETF.RFC.`3986`.URI.Host(hostString)
-                } catch {
-                    throw Error.invalidHost(hostString, underlying: error)
-                }
-                port = portValue
-            } else {
-                do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                    host = try IETF.RFC.`3986`.URI.Host(remaining)
-                } catch {
-                    throw Error.invalidHost(remaining, underlying: error)
-                }
-                port = nil
+        let port: IETF.RFC.`3986`.URI.Port?
+        if let portText {
+            guard let number = UInt16(portText) else {
+                throw Error.invalidPort(String(portText))
             }
+            port = IETF.RFC.`3986`.URI.Port(number)
+        } else {
+            port = nil
+        }
+
+        let host: IETF.RFC.`3986`.URI.Host
+        do throws(IETF.RFC.`3986`.URI.Host.Error) {
+            host = try IETF.RFC.`3986`.URI.Host(hostText)
+        } catch {
+            throw Error.invalidHost(String(hostText), underlying: error)
         }
 
         self.init(__unchecked: (), userinfo: userinfo, host: host, port: port)
     }
-}
-
-extension IETF.RFC.`3986`.URI.Authority {
-
-    public init(_ string: some StringProtocol) throws(Error) {
-        var remaining = String(string)
-
-        let userinfo: IETF.RFC.`3986`.URI.Userinfo?
-        if let atIndex = remaining.firstIndex(of: "@") {
-            let userinfoString = String(remaining[..<atIndex])
-            do throws(IETF.RFC.`3986`.URI.Userinfo.Error) {
-                userinfo = try IETF.RFC.`3986`.URI.Userinfo(userinfoString)
-            } catch {
-                throw Error.invalidUserinfo(userinfoString, underlying: error)
-            }
-            remaining = String(remaining[remaining.index(after: atIndex)...])
-        } else {
-            userinfo = nil
-        }
-
-        let port: IETF.RFC.`3986`.URI.Port?
-        let host: IETF.RFC.`3986`.URI.Host
-
-        if remaining.hasPrefix("[") {
-
-            guard let closeBracket = remaining.firstIndex(of: "]") else {
-                throw Error.unterminatedIPv6(String(string))
-            }
-
-            let hostString = String(remaining[...closeBracket])
-            remaining = String(remaining[remaining.index(after: closeBracket)...])
-
-            if remaining.hasPrefix(":") {
-                let portString = String(remaining.dropFirst())
-                guard let portNumber = UInt16(portString) else {
-                    throw Error.invalidPort(portString)
-                }
-                let portValue = IETF.RFC.`3986`.URI.Port(portNumber)
-                port = portValue
-            } else if !remaining.isEmpty {
-                throw Error.invalidCharactersAfterIPv6(remaining)
-            } else {
-                port = nil
-            }
-
-            do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                host = try IETF.RFC.`3986`.URI.Host(hostString)
-            } catch {
-                throw Error.invalidHost(hostString, underlying: error)
-            }
-        } else {
-
-            if let colonIndex = remaining.lastIndex(of: ":") {
-                let hostString = String(remaining[..<colonIndex])
-                let portString = String(remaining[remaining.index(after: colonIndex)...])
-
-                guard let portNumber = UInt16(portString) else {
-                    throw Error.invalidPort(portString)
-                }
-                let portValue = IETF.RFC.`3986`.URI.Port(portNumber)
-
-                do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                    host = try IETF.RFC.`3986`.URI.Host(hostString)
-                } catch {
-                    throw Error.invalidHost(hostString, underlying: error)
-                }
-                port = portValue
-            } else {
-                do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                    host = try IETF.RFC.`3986`.URI.Host(remaining)
-                } catch {
-                    throw Error.invalidHost(remaining, underlying: error)
-                }
-                port = nil
-            }
-        }
-
-        self.init(userinfo: userinfo, host: host, port: port)
-    }
-}
-
-extension IETF.RFC.`3986`.URI.Authority {
 }
 
 extension IETF.RFC.`3986`.URI.Authority.Error {

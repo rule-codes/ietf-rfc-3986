@@ -29,10 +29,7 @@ extension IETF.RFC.`3986`.URI {
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(IETF.RFC.`3986`.Error)
     where Bytes.Element == Byte {
         let string = String(decoding: bytes, as: UTF8.self)
-        guard IETF.RFC.`3986`.isValidURI(string) else {
-            throw IETF.RFC.`3986`.Error.invalidURI(string)
-        }
-        self.init(__unchecked: (), value: string)
+        self.cache = Cache(value: string, components: try Cache.validated(string))
     }
 }
 
@@ -40,16 +37,7 @@ extension IETF.RFC.`3986`.URI {
 
     public init(_ value: some StringProtocol) throws(IETF.RFC.`3986`.Error) {
         let stringValue = String(value)
-
-        if stringValue.isEmpty {
-            self.cache = Cache(value: stringValue)
-            return
-        }
-
-        guard let components = Cache._parseAndValidate(stringValue) else {
-            throw IETF.RFC.`3986`.Error.invalidURI(stringValue)
-        }
-        self.cache = Cache(value: stringValue, components: components)
+        self.cache = Cache(value: stringValue, components: try Cache.validated(stringValue))
     }
 
     init(
@@ -95,21 +83,55 @@ extension IETF.RFC.`3986`.URI {
         cache.fragment
     }
 
-    fileprivate var validatedHostText: String? {
+    fileprivate var validatedHostText: Substring? {
         guard host != nil else { return nil }
         return cache.components.host
     }
 
     // swift-linter:disable:next raw concept
     // REASON: this assembles the text of a URI; the host here is the host text as it is written into that text.
-    fileprivate func authorityText(host: String, port: Port?) -> String {
+    fileprivate func authorityText(host: some StringProtocol, port: Port?) -> String {
         var text = ""
         if let userinfo {
-            text += "\(userinfo.description)@"
+            text += userinfo.description
+            text += "@"
         }
         text += host
         if let port {
-            text += ":\(port)"
+            text += ":"
+            text += port.description
+        }
+        return text
+    }
+
+    static func text(
+        scheme: (some StringProtocol)?,
+        authority: (some StringProtocol)?,
+        path: some StringProtocol,
+        query: (some StringProtocol)?,
+        fragment: (some StringProtocol)?
+    ) -> String {
+        var text = ""
+        text.reserveCapacity(
+            (scheme.map { $0.utf8.count + 1 } ?? 0) + (authority.map { $0.utf8.count + 2 } ?? 0) + path.utf8.count
+                + (query.map { $0.utf8.count + 1 } ?? 0) + (fragment.map { $0.utf8.count + 1 } ?? 0)
+        )
+        if let scheme {
+            text += scheme
+            text += ":"
+        }
+        if let authority {
+            text += "//"
+            text += authority
+        }
+        text += path
+        if let query {
+            text += "?"
+            text += query
+        }
+        if let fragment {
+            text += "#"
+            text += fragment
         }
         return text
     }
@@ -136,9 +158,12 @@ extension IETF.RFC.`3986`.URI {
             let uriHost = validatedHostText
         else { return nil }
 
-        var baseString = "\(uriScheme.value)://\(uriHost)"
+        var baseString = uriScheme.value
+        baseString += "://"
+        baseString += uriHost
         if let uriPort = port {
-            baseString += ":\(uriPort.value)"
+            baseString += ":"
+            baseString += uriPort.description
         }
         return IETF.RFC.`3986`.URI(unchecked: baseString)
     }
@@ -238,18 +263,21 @@ extension IETF.RFC.`3986`.URI {
     }
 
     public func resolve(_ reference: IETF.RFC.`3986`.URI) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
-        try resolve(reference.value)
+        try resolve(Cache.validated(reference.value))
     }
 
     public func resolve(_ reference: some StringProtocol) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
-        let base = cache.components
-        let ref = try IETF.RFC.`3986`.URI(reference).cache.components
-        let refPath = ref.path ?? ""
+        try resolve(Cache.validated(String(reference)))
+    }
 
-        let scheme: String?
-        let authority: String?
+    private func resolve(_ ref: Cache.ParsedComponents) -> IETF.RFC.`3986`.URI {
+        let base = cache.components
+        let refPath = String(ref.path ?? "")
+
+        let scheme: Substring?
+        let authority: Substring?
         let path: String
-        let query: String?
+        let query: Substring?
 
         if let refScheme = ref.scheme {
             scheme = refScheme
@@ -264,7 +292,7 @@ extension IETF.RFC.`3986`.URI {
         } else if refPath.isEmpty {
             scheme = base.scheme
             authority = base.authority
-            path = base.path ?? ""
+            path = String(base.path ?? "")
             query = ref.query ?? base.query
         } else if refPath.hasPrefix("/") {
             scheme = base.scheme
@@ -278,21 +306,9 @@ extension IETF.RFC.`3986`.URI {
             query = ref.query
         }
 
-        var result = ""
-        if let scheme {
-            result += "\(scheme):"
-        }
-        if let authority {
-            result += "//\(authority)"
-        }
-        result += path
-        if let query {
-            result += "?\(query)"
-        }
-        if let fragment = ref.fragment {
-            result += "#\(fragment)"
-        }
-        return IETF.RFC.`3986`.URI(unchecked: result)
+        return IETF.RFC.`3986`.URI(
+            unchecked: Self.text(scheme: scheme, authority: authority, path: path, query: query, fragment: ref.fragment)
+        )
     }
 
     private static func merge(base: Cache.ParsedComponents, reference: String) -> String {
@@ -303,7 +319,7 @@ extension IETF.RFC.`3986`.URI {
         guard let lastSlash = basePath.lastIndex(of: "/") else {
             return reference
         }
-        return String(basePath[...lastSlash]) + reference
+        return basePath[...lastSlash] + reference
     }
 }
 
@@ -396,29 +412,15 @@ extension IETF.RFC.`3986`.URI {
     }
 
     private func rebuilt(path: Path?, query: Query?, fragment: Fragment?) -> IETF.RFC.`3986`.URI {
-        var result = ""
-
-        if let uriScheme = scheme {
-            result += "\(uriScheme.value):"
-        }
-
-        if let uriHost = validatedHostText {
-            result += "//\(authorityText(host: uriHost, port: port))"
-        }
-
-        if let path {
-            result += path.description
-        }
-
-        if let query {
-            result += "?\(query.description)"
-        }
-
-        if let fragment {
-            result += "#\(fragment.value)"
-        }
-
-        return IETF.RFC.`3986`.URI(unchecked: result)
+        IETF.RFC.`3986`.URI(
+            unchecked: Self.text(
+                scheme: scheme?.value,
+                authority: validatedHostText.map { authorityText(host: $0, port: port) },
+                path: path?.description ?? "",
+                query: query?.description,
+                fragment: fragment?.value
+            )
+        )
     }
 
     public func settingFragment(_ fragment: Fragment?) -> IETF.RFC.`3986`.URI {
@@ -517,38 +519,30 @@ extension IETF.RFC.`3986` {
     // swift-linter:disable:next raw concept
     // REASON: RFC 3986 section 5.2.4 works on path text; URI.Path.removingDotSegments is built on it, so a Path cannot be its input.
     static func removeDotSegments(fromText path: String) -> String {
-        var input = path
+        var input = path[...]
         var output = ""
+        output.reserveCapacity(path.utf8.count)
 
         while !input.isEmpty {
 
             if input.hasPrefix("../") {
-                input.removeFirst(3)
-            } else if input.hasPrefix("./") {
-                input.removeFirst(2)
-            } else if input.hasPrefix("/./") {
-                input = "/" + input.dropFirst(3)
+                input = input.dropFirst(3)
+            } else if input.hasPrefix("./") || input.hasPrefix("/./") {
+                input = input.dropFirst(2)
             } else if input == "/." {
                 input = "/"
             } else if input.hasPrefix("/../") {
-                input = "/" + input.dropFirst(4)
-                output = String(output[..<(output.lastIndex(of: "/") ?? output.startIndex)])
+                input = input.dropFirst(3)
+                output.removeSubrange((output.lastIndex(of: "/") ?? output.startIndex)...)
             } else if input == "/.." {
                 input = "/"
-                output = String(output[..<(output.lastIndex(of: "/") ?? output.startIndex)])
+                output.removeSubrange((output.lastIndex(of: "/") ?? output.startIndex)...)
             } else if input == "." || input == ".." {
                 input = ""
             } else {
-
-                let startIndex = input.index(after: input.startIndex)
-                if let slashIndex = input[startIndex...].firstIndex(of: "/") {
-                    let segment = String(input[..<slashIndex])
-                    output += segment
-                    input = String(input[slashIndex...])
-                } else {
-                    output += input
-                    input = ""
-                }
+                let end = input.dropFirst().firstIndex(of: "/") ?? input.endIndex
+                output += input[..<end]
+                input = input[end...]
             }
         }
 
@@ -560,10 +554,7 @@ extension IETF.RFC.`3986` {
 extension IETF.RFC.`3986` {
 
     public static func isValidURI(_ string: String) -> Bool {
-
-        if string.isEmpty { return true }
-
-        return IETF.RFC.`3986`.URI.Cache._parseAndValidate(string) != nil
+        string.isEmpty || IETF.RFC.`3986`.URI.Cache._parseAndValidate(string) != nil
     }
 
     public static func isValidHTTP<Representable: URIRepresentable>(_ uri: Representable) -> Bool {
@@ -572,12 +563,8 @@ extension IETF.RFC.`3986` {
     }
 
     public static func isValidHTTP(_ string: String) -> Bool {
-        let uri: URI
-        do throws(IETF.RFC.`3986`.Error) {
-            uri = try URI(string)
-        } catch {
-            return false
-        }
-        return uri.scheme?.value == "http" || uri.scheme?.value == "https"
+        guard let scheme = URI.Cache._parseAndValidate(string)?.scheme else { return false }
+        let name = Grammar.lowercased(String(scheme))
+        return name == "http" || name == "https"
     }
 }

@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`3986` {
     @frozen public enum Grammar {}
 }
@@ -89,5 +91,44 @@ extension IETF.RFC.`3986`.Grammar {
             }
         }
         return true
+    }
+}
+
+extension IETF.RFC.`3986`.Grammar {
+
+    static func lowercased(_ text: String) -> String {
+        text.utf8.contains { (0x41...0x5A).contains($0) } ? text.lowercased() : text
+    }
+}
+
+extension IETF.RFC.`3986`.Grammar {
+
+    static func notASCII<Bytes: Swift::Collection>(_ unit: UInt8, in bytes: Bytes) -> Byte
+    where Bytes.Element == Byte {
+        bytes.first { $0.bitPattern >= 0x80 } ?? Byte(bitPattern: unit)
+    }
+
+    static func defect<Bytes: Swift::Collection>(
+        in text: String,
+        decodedFrom bytes: Bytes,
+        allowedRawByte isAllowed: (UInt8) -> Bool
+    ) -> Defect? where Bytes.Element == Byte {
+        if let unit = text.utf8.first(where: { $0 >= 0x80 }) {
+            return .notASCII(notASCII(unit, in: bytes))
+        }
+        var iterator = text.utf8.makeIterator()
+        while let unit = iterator.next() {
+            if unit == 0x25 {
+                guard let high = iterator.next(), let low = iterator.next() else {
+                    return .percentEncoding(reason: "'%' must be followed by 2 hex digits")
+                }
+                guard isHexDigit(high), isHexDigit(low) else {
+                    return .percentEncoding(reason: "Invalid hex digits after '%'")
+                }
+            } else if !isAllowed(unit) {
+                return .refused(Byte(bitPattern: unit))
+            }
+        }
+        return nil
     }
 }

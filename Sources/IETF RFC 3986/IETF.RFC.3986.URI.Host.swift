@@ -1,8 +1,6 @@
-import ASCII
 public import Byte
 public import IETF_RFC_4007
 public import IETF_RFC_4291
-import IETF_RFC_5952
 public import IETF_RFC_791
 
 extension IETF.RFC.`3986`.URI {
@@ -20,125 +18,96 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI.Host {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard !bytes.isEmpty else {
+        try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
+    }
+
+    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        guard let first = text.utf8.first else {
             throw Error.empty
         }
 
-        let string = String(decoding: bytes, as: UTF8.self)
-
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var codes: [ASCII.Code] = []
-            codes.reserveCapacity(bytes.count)
-            for byte in bytes {
-                codes.append(try ASCII.Code(byte))
-            }
-            arr = codes
-        } catch {
-            switch error {
-            case .notASCII(let byte):
-                throw Error.invalidCharacter(string, byte: byte, reason: "non-ASCII byte in host")
-            }
+        if let unit = text.utf8.first(where: { $0 >= 0x80 }) {
+            throw Error.invalidCharacter(
+                text,
+                byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
+                reason: "non-ASCII byte in host"
+            )
         }
 
-        if arr.first == ASCII.Code.leftBracket {
-
-            guard arr.last == ASCII.Code.rightBracket else {
-                throw Error.invalidIPv6(string, reason: "Missing closing bracket")
+        if first == 0x5B {
+            guard text.utf8.last == 0x5D else {
+                throw Error.invalidIPv6(text, reason: "Missing closing bracket")
             }
+            self = .ipv6(try Self.scopedAddress(text.dropFirst().dropLast()))
+            return
+        }
 
-            let innerCodes = arr.dropFirst().dropLast()
-
-            let innerArray = Array(innerCodes)
-            var decodedBytes: [Byte] = []
-            decodedBytes.reserveCapacity(innerArray.count)
-
-            var i = 0
-            while i < innerArray.count {
-                if innerArray[i] == ASCII.Code.percentSign {
-
-                    if i + 2 < innerArray.count
-                        && innerArray[i + 1] == ASCII.Code.`2`
-                        && innerArray[i + 2] == ASCII.Code.`5`
-                    {
-
-                        decodedBytes.append(ASCII.Code.percentSign.byte)
-                        i += 3
-                        continue
-                    }
-                }
-                decodedBytes.append(innerArray[i].byte)
-                i += 1
-            }
-
-            let innerString = String(decoding: innerCodes.lazy.map({ $0.underlying }), as: UTF8.self)
-
-            let addressBytes: ArraySlice<Byte>
-            let zone: IETF.RFC.`4007`.IPv6.Address.Zone?
-            if let percentIndex = decodedBytes.firstIndex(of: ASCII.Code.percentSign.byte) {
-                let zoneBytes = decodedBytes[decodedBytes.index(after: percentIndex)...]
-                guard !zoneBytes.isEmpty else {
-                    throw Error.invalidIPv6(innerString, reason: "Missing zone identifier after '%25'")
-                }
-                addressBytes = decodedBytes[..<percentIndex]
-                do throws(IETF.RFC.`4007`.IPv6.Address.Zone.Error) {
-                    zone = try IETF.RFC.`4007`.IPv6.Address.Zone(String(decoding: zoneBytes, as: UTF8.self))
-                } catch {
-                    throw Error.invalidIPv6(innerString, reason: "Invalid zone identifier")
-                }
-            } else {
-                addressBytes = decodedBytes[...]
-                zone = nil
-            }
-
-            do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
-                let address = try IETF.RFC.`4291`.IPv6.Address(ascii: addressBytes)
-                self = .ipv6(IETF.RFC.`4007`.IPv6.Address(address: address, zone: zone))
+        if text.utf8.allSatisfy({ $0 == 0x2E || (0x30...0x39).contains($0) }) {
+            do throws(IETF.RFC.`791`.IPv4.Address.Error) {
+                self = .ipv4(try IETF.RFC.`791`.IPv4.Address(ascii: text.utf8.lazy.map(Byte.init(bitPattern:))))
                 return
             } catch {
-                throw Error.invalidIPv6(innerString, reason: "Invalid IPv6 address")
+
             }
         }
 
-        do throws(IETF.RFC.`791`.IPv4.Address.Error) {
-            let ipv4Address = try IETF.RFC.`791`.IPv4.Address(ascii: bytes)
-            self = .ipv4(ipv4Address)
-            return
+        if let unit = text.utf8.first(where: { !IETF.RFC.`3986`.Grammar.isRegNameChar($0) }) {
+            throw Error.invalidCharacter(
+                text,
+                byte: Byte(bitPattern: unit),
+                reason: "Only unreserved, sub-delims, and percent-encoded allowed in registered name"
+            )
+        }
+
+        self = .registeredName(IETF.RFC.`3986`.Grammar.lowercased(text))
+    }
+
+    private static func scopedAddress(_ text: Substring) throws(Error) -> IETF.RFC.`4007`.IPv6.Address {
+        let percent = text.utf8.firstIndex(of: 0x25)
+
+        let zone: IETF.RFC.`4007`.IPv6.Address.Zone?
+        if let percent {
+            var zoneText = text[text.utf8.index(after: percent)...]
+            if zoneText.utf8.starts(with: "25".utf8) { zoneText = zoneText.dropFirst(2) }
+            guard !zoneText.isEmpty else {
+                throw Error.invalidIPv6(String(text), reason: "Missing zone identifier after '%25'")
+            }
+            do throws(IETF.RFC.`4007`.IPv6.Address.Zone.Error) {
+                zone = try IETF.RFC.`4007`.IPv6.Address.Zone(Self.percentSignsDecoded(zoneText))
+            } catch {
+                throw Error.invalidIPv6(String(text), reason: "Invalid zone identifier")
+            }
+        } else {
+            zone = nil
+        }
+
+        do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
+            let address = try IETF.RFC.`4291`.IPv6.Address(
+                ascii: text[..<(percent ?? text.endIndex)].utf8.lazy.map(Byte.init(bitPattern:))
+            )
+            return IETF.RFC.`4007`.IPv6.Address(address: address, zone: zone)
         } catch {
-
+            throw Error.invalidIPv6(String(text), reason: "Invalid IPv6 address")
         }
+    }
 
-        for code in arr {
-
-            let isUnreserved =
-                code.isLetter || code.isDigit
-                || code == ASCII.Code.hyphen || code == ASCII.Code.period
-                || code == ASCII.Code.underline || code == ASCII.Code.tilde
-            let isSubDelim =
-                code == ASCII.Code.exclamationPoint || code == ASCII.Code.dollarSign
-                || code == ASCII.Code.ampersand || code == ASCII.Code.apostrophe
-                || code == ASCII.Code.leftParenthesis || code == ASCII.Code.rightParenthesis
-                || code == ASCII.Code.asterisk || code == ASCII.Code.plusSign
-                || code == ASCII.Code.comma || code == ASCII.Code.semicolon
-                || code == ASCII.Code.equalsSign
-            let isPercent = code == ASCII.Code.percentSign
-
-            guard isUnreserved || isSubDelim || isPercent else {
-                throw Error.invalidCharacter(
-                    string,
-                    byte: code.byte,
-                    reason:
-                        "Only unreserved, sub-delims, and percent-encoded allowed in registered name"
-                )
-            }
+    private static func percentSignsDecoded(_ text: Substring) -> String {
+        var decoded = ""
+        var remaining = text
+        while let percent = remaining.utf8.firstIndex(of: 0x25) {
+            decoded += remaining[...percent]
+            remaining = remaining[remaining.utf8.index(after: percent)...]
+            if remaining.utf8.starts(with: "25".utf8) { remaining = remaining.dropFirst(2) }
         }
-
-        self = .registeredName(string.lowercased())
+        decoded += remaining
+        return decoded
     }
 }
 

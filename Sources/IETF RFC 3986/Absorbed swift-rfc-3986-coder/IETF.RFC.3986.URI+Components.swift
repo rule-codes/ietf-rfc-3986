@@ -10,22 +10,15 @@
             query: IETF.RFC.`3986`.URI.Query? = nil,
             fragment: IETF.RFC.`3986`.URI.Fragment? = nil
         ) {
-            var bytes: [Byte] = []
-            IETF.RFC.`3986`.URI.Authority.serialize(authority, into: &bytes)
-
-            var text = "\(scheme.value)://"
-            text += String(decoding: bytes, as: UTF8.self)
-            text += path.description
-
-            if let query {
-                text += "?\(query.description)"
-            }
-
-            if let fragment {
-                text += "#\(fragment.value)"
-            }
-
-            self.init(unchecked: text)
+            self.init(
+                unchecked: Self.text(
+                    scheme: scheme.value,
+                    authority: authority.text,
+                    path: path.description,
+                    query: query?.description,
+                    fragment: fragment?.value
+                )
+            )
         }
     }
 #endif

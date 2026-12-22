@@ -15,35 +15,14 @@
             _ host: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            switch host {
-            case .ipv4(let address):
-                IETF.RFC.`791`.IPv4.Address.serialize(address, into: &buffer)
-
-            case .ipv6(let scopedAddress):
-                buffer.append(ASCII.Code.leftBracket)
-                var codes: [ASCII.Code] = []
-                IETF.RFC.`5952`.Canonical().serialize(scopedAddress.address, into: &codes)
-                buffer.append(contentsOf: codes)
-                if let zone = scopedAddress.zone {
-                    buffer.append(ASCII.Code.percentSign)
-                    buffer.append(ASCII.Code.`2`)
-                    buffer.append(ASCII.Code.`5`)
-                    for byte in zone.description.utf8 { buffer.append(ASCII.Code(byte)) }
-                }
-                buffer.append(ASCII.Code.rightBracket)
-
-            case .registeredName(let name):
-                for byte in name.utf8 { buffer.append(ASCII.Code(byte)) }
-            }
+            Text.write(host) { buffer.append($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(
             _ host: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            var codes: [ASCII.Code] = []
-            Self.serialize(host, into: &codes)
-            buffer.append(contentsOf: codes.map({ $0.byte }))
+            Text.write(host) { buffer.append($0.byte) }
         }
     }
 #endif

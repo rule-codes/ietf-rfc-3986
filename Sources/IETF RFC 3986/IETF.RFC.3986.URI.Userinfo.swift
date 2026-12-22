@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 
 extension IETF.RFC.`3986`.URI {
@@ -35,88 +34,38 @@ extension IETF.RFC.`3986`.URI.Userinfo: Swift::RawRepresentable {
 extension IETF.RFC.`3986`.URI.Userinfo {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
+    }
 
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var codes: [ASCII.Code] = []
-            codes.reserveCapacity(bytes.count)
-            for byte in bytes {
-                codes.append(try ASCII.Code(byte))
-            }
-            arr = codes
-        } catch {
-            switch error {
-            case .notASCII(let byte):
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: byte,
-                    reason: "non-ASCII byte in userinfo"
-                )
-            }
+    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        switch IETF.RFC.`3986`.Grammar.defect(
+            in: text,
+            decodedFrom: bytes,
+            allowedRawByte: IETF.RFC.`3986`.Grammar.isUserinfoChar
+        ) {
+        case nil:
+            self.init(__unchecked: (), rawValue: text)
+
+        case .notASCII(let byte):
+            throw Error.invalidCharacter(text, byte: byte, reason: "non-ASCII byte in userinfo")
+
+        case .percentEncoding(let reason):
+            throw Error.invalidPercentEncoding(text, reason: reason)
+
+        case .refused(let byte):
+            throw Error.invalidCharacter(
+                text,
+                byte: byte,
+                reason: "Only unreserved, sub-delims, ':', and percent-encoded allowed"
+            )
         }
-
-        var i = 0
-        while i < arr.count {
-            let code = arr[i]
-
-            if code == ASCII.Code.percentSign {
-
-                let next1 = i + 1
-                guard next1 < arr.count else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "'%' must be followed by 2 hex digits"
-                    )
-                }
-                let next2 = next1 + 1
-                guard next2 < arr.count else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "'%' must be followed by 2 hex digits"
-                    )
-                }
-
-                guard arr[next1].isHexDigit && arr[next2].isHexDigit else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "Invalid hex digits after '%'"
-                    )
-                }
-
-                i = next2 + 1
-                continue
-            }
-
-            let isUnreserved =
-                code.isLetter || code.isDigit
-                || code == ASCII.Code.hyphen || code == ASCII.Code.period
-                || code == ASCII.Code.underline || code == ASCII.Code.tilde
-            let isSubDelim =
-                code == ASCII.Code.exclamationPoint || code == ASCII.Code.dollarSign
-                || code == ASCII.Code.ampersand || code == ASCII.Code.apostrophe
-                || code == ASCII.Code.leftParenthesis || code == ASCII.Code.rightParenthesis
-                || code == ASCII.Code.asterisk || code == ASCII.Code.plusSign
-                || code == ASCII.Code.comma || code == ASCII.Code.semicolon
-                || code == ASCII.Code.equalsSign
-            let isColon = code == ASCII.Code.colon
-
-            guard isUnreserved || isSubDelim || isColon else {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte,
-                    reason: "Only unreserved, sub-delims, ':', and percent-encoded allowed"
-                )
-            }
-
-            i += 1
-        }
-
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
     }
 }
 

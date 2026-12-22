@@ -23,23 +23,27 @@
             _ host: IETF.RFC.`3986`.URI.Host,
             into buffer: inout [ASCII.Code]
         ) {
+            Self.write(host) { buffer.append($0) }
+        }
+
+        static func write(_ host: IETF.RFC.`3986`.URI.Host, _ append: (ASCII.Code) -> Void) {
             switch host {
             case .ipv4(let address):
-                for byte in address.description.utf8 { buffer.append(ASCII.Code(byte)) }
+                for byte in address.description.utf8 { append(ASCII.Code(byte)) }
 
             case .ipv6(let scopedAddress):
-                buffer.append(.leftBracket)
-                IETF.RFC.`5952`.Canonical().serialize(scopedAddress.address, into: &buffer)
+                append(.leftBracket)
+                IETF.RFC.`5952`.Canonical.write(scopedAddress.address, append)
                 if let zone = scopedAddress.zone {
-                    buffer.append(.percentSign)
-                    buffer.append(.`2`)
-                    buffer.append(.`5`)
-                    for byte in zone.description.utf8 { buffer.append(ASCII.Code(byte)) }
+                    append(.percentSign)
+                    append(.`2`)
+                    append(.`5`)
+                    for byte in zone.description.utf8 { append(ASCII.Code(byte)) }
                 }
-                buffer.append(.rightBracket)
+                append(.rightBracket)
 
             case .registeredName(let name):
-                for byte in name.utf8 { buffer.append(ASCII.Code(byte)) }
+                for byte in name.utf8 { append(ASCII.Code(byte)) }
             }
         }
     }

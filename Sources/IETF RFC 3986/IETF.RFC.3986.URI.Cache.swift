@@ -12,18 +12,8 @@ extension IETF.RFC.`3986`.URI {
         let query: Query?
         let fragment: Fragment?
 
-        init(value: String) {
-            self.value = value
-            let components = Self.parseURI(value)
-            self.components = components
-            self.scheme = Self.parsed(components.scheme) { try Scheme($0) }
-            self.userinfo = Self.parsed(components.userinfo) { try Userinfo($0) }
-            self.host = Self.parsed(components.host) { try Host($0) }
-            self.port = components.port.flatMap { UInt16($0) }.map { Port($0) }
-
-            self.path = Self.parsed(components.path) { try Path($0) }
-            self.query = Self.parsed(components.query) { try Query($0) }
-            self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
+        convenience init(value: String) {
+            self.init(value: value, components: Self.parseURI(value))
         }
 
         init(value: String, components: ParsedComponents) {
@@ -32,7 +22,7 @@ extension IETF.RFC.`3986`.URI {
             self.scheme = Self.parsed(components.scheme) { try Scheme($0) }
             self.userinfo = Self.parsed(components.userinfo) { try Userinfo($0) }
             self.host = Self.parsed(components.host) { try Host($0) }
-            self.port = components.port.flatMap { UInt16($0) }.map { Port($0) }
+            self.port = components.port.map { Port($0) }
             self.path = Self.parsed(components.path) { try Path($0) }
             self.query = Self.parsed(components.query) { try Query($0) }
             self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
@@ -43,8 +33,8 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI.Cache {
 
     private static func parsed<Value, Failure: Swift::Error>(
-        _ string: String?,
-        _ makeValue: (String) throws(Failure) -> Value
+        _ string: Substring?,
+        _ makeValue: (Substring) throws(Failure) -> Value
     ) -> Value? {
         guard let string else { return nil }
         do throws(Failure) {
@@ -60,62 +50,45 @@ extension IETF.RFC.`3986`.URI.Cache {
     // swift-linter:disable:next raw concept
     // REASON: this scan is what validates URI text into a URI; its input is the text that is not yet a URI.
     fileprivate static func parseURI(_ uri: String) -> ParsedComponents {
-        var scheme: String?
-        var authority: String?
-        var path: String?
-        var query: String?
-        var fragment: String?
+        var scheme: Substring?
+        var authority: Substring?
+        var query: Substring?
+        var fragment: Substring?
 
-        var remaining = uri
+        var remaining = uri[...]
 
         if let fragmentIndex = remaining.firstIndex(of: "#") {
-            fragment = String(remaining[remaining.index(after: fragmentIndex)...])
-            remaining = String(remaining[..<fragmentIndex])
+            fragment = remaining[remaining.index(after: fragmentIndex)...]
+            remaining = remaining[..<fragmentIndex]
         }
 
         if let queryIndex = remaining.firstIndex(of: "?") {
-            query = String(remaining[remaining.index(after: queryIndex)...])
-            remaining = String(remaining[..<queryIndex])
+            query = remaining[remaining.index(after: queryIndex)...]
+            remaining = remaining[..<queryIndex]
         }
 
         if let colonIndex = remaining.firstIndex(of: ":"),
-            colonIndex > remaining.startIndex
+            colonIndex > remaining.startIndex,
+            !remaining[..<colonIndex].contains("/")
         {
-            let schemeCandidate = String(remaining[..<colonIndex])
-
-            if !schemeCandidate.contains("/") && !schemeCandidate.contains("?")
-                && !schemeCandidate.contains("#")
-            {
-                scheme = schemeCandidate
-                remaining = String(remaining[remaining.index(after: colonIndex)...])
-            }
+            scheme = remaining[..<colonIndex]
+            remaining = remaining[remaining.index(after: colonIndex)...]
         }
 
         if remaining.hasPrefix("//") {
-            let afterSlashes = remaining.index(remaining.startIndex, offsetBy: 2)
-            var authorityEnd = remaining.endIndex
-
-            for char in ["/", "?", "#"] {
-                if let index = remaining[afterSlashes...].firstIndex(of: Character(char)) {
-                    if index < authorityEnd {
-                        authorityEnd = index
-                    }
-                }
-            }
-
-            authority = String(remaining[afterSlashes..<authorityEnd])
-            remaining = String(remaining[authorityEnd...])
+            let afterSlashes = remaining.dropFirst(2)
+            let authorityEnd = afterSlashes.firstIndex(of: "/") ?? afterSlashes.endIndex
+            authority = afterSlashes[..<authorityEnd]
+            remaining = afterSlashes[authorityEnd...]
         }
 
-        if !remaining.isEmpty {
-            path = remaining
-        }
+        let path = remaining.isEmpty ? nil : remaining
 
-        var userinfo: String?
-        var host: String?
+        var userinfo: Substring?
+        var host: Substring?
         var port: UInt16?
-        if let auth = authority {
-            (userinfo, host, port) = parseAuthority(auth)
+        if let authority {
+            (userinfo, host, port) = parseAuthority(authority)
         }
 
         return ParsedComponents(
@@ -131,23 +104,21 @@ extension IETF.RFC.`3986`.URI.Cache {
     }
 
     fileprivate static func parseAuthority(
-        _ authority: String
-    ) -> (userinfo: String?, host: String?, port: UInt16?) {
+        _ authority: Substring
+    ) -> (userinfo: Substring?, host: Substring?, port: UInt16?) {
         var remaining = authority
-        var userinfo: String?
+        var userinfo: Substring?
 
         if let atIndex = remaining.lastIndex(of: "@") {
-            userinfo = String(remaining[..<atIndex])
-            remaining = String(remaining[remaining.index(after: atIndex)...])
+            userinfo = remaining[..<atIndex]
+            remaining = remaining[remaining.index(after: atIndex)...]
         }
 
-        if let colonIndex = remaining.lastIndex(of: ":") {
-            let hostPart = String(remaining[..<colonIndex])
-            let portPart = String(remaining[remaining.index(after: colonIndex)...])
-
-            if let portValue = UInt16(portPart) {
-                return (userinfo, hostPart.isEmpty ? nil : hostPart, portValue)
-            }
+        if let colonIndex = remaining.lastIndex(of: ":"),
+            let port = UInt16(remaining[remaining.index(after: colonIndex)...])
+        {
+            let host = remaining[..<colonIndex]
+            return (userinfo, host.isEmpty ? nil : host, port)
         }
 
         return (userinfo, remaining.isEmpty ? nil : remaining, nil)
@@ -155,6 +126,14 @@ extension IETF.RFC.`3986`.URI.Cache {
 }
 
 extension IETF.RFC.`3986`.URI.Cache {
+
+    static func validated(_ string: String) throws(IETF.RFC.`3986`.Error) -> ParsedComponents {
+        if string.isEmpty { return parseURI(string) }
+        guard let components = _parseAndValidate(string) else {
+            throw IETF.RFC.`3986`.Error.invalidURI(string)
+        }
+        return components
+    }
 
     static func _parseAndValidate(_ string: String) -> ParsedComponents? {
 

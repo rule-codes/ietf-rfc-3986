@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 
 extension IETF.RFC.`3986`.URI {
@@ -24,100 +23,46 @@ extension IETF.RFC.`3986`.URI.Path {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
+    }
 
-        guard !bytes.isEmpty else {
-            self.init(__unchecked: (), segments: [], isAbsolute: false)
-            return
+    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        switch IETF.RFC.`3986`.Grammar.defect(
+            in: text,
+            decodedFrom: bytes,
+            allowedRawByte: { $0 != 0x0A && $0 != 0x0D }
+        ) {
+        case nil:
+            self.init(__unchecked: (), text: text)
+
+        case .notASCII(let byte):
+            throw Error.invalidCharacter(text, byte: byte, reason: "non-ASCII byte in path")
+
+        case .percentEncoding(let reason):
+            throw Error.invalidPercentEncoding(text, reason: reason)
+
+        case .refused(let byte):
+            throw Error.invalidCharacter(text, byte: byte, reason: "Path cannot contain newlines")
         }
+    }
 
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            var codes: [ASCII.Code] = []
-            codes.reserveCapacity(bytes.count)
-            for byte in bytes {
-                codes.append(try ASCII.Code(byte))
-            }
-            arr = codes
-        } catch {
-            switch error {
-            case .notASCII(let byte):
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: byte,
-                    reason: "non-ASCII byte in path"
-                )
-            }
-        }
-
-        let isAbsolute = arr.first == ASCII.Code.solidus
-
-        if arr.count == 1 && isAbsolute {
-            self.init(__unchecked: (), segments: [], isAbsolute: true)
-            return
-        }
-
-        var i = 0
-        while i < arr.count {
-            let code = arr[i]
-
-            if code == ASCII.Code.percentSign {
-                let next1 = i + 1
-                guard next1 < arr.count else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "'%' must be followed by 2 hex digits"
-                    )
-                }
-                let next2 = next1 + 1
-                guard next2 < arr.count else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "'%' must be followed by 2 hex digits"
-                    )
-                }
-
-                guard arr[next1].isHexDigit && arr[next2].isHexDigit else {
-                    throw Error.invalidPercentEncoding(
-                        String(decoding: bytes, as: UTF8.self),
-                        reason: "Invalid hex digits after '%'"
-                    )
-                }
-
-                i = next2 + 1
-                continue
-            }
-
-            if code == ASCII.Code.lf || code == ASCII.Code.cr {
-                throw Error.invalidCharacter(
-                    String(decoding: bytes, as: UTF8.self),
-                    byte: code.byte,
-                    reason: "Path cannot contain newlines"
-                )
-            }
-
-            i += 1
-        }
-
-        let pathCodes: ArraySlice<ASCII.Code> = isAbsolute ? arr.dropFirst() : arr[...]
-
-        if pathCodes.isEmpty {
+    private init(__unchecked _: Void, text: String) {
+        let units = text.utf8
+        let isAbsolute = units.first == 0x2F
+        var start = isAbsolute ? units.index(after: units.startIndex) : units.startIndex
+        guard start < units.endIndex else {
             self.init(__unchecked: (), segments: [], isAbsolute: isAbsolute)
             return
         }
 
         var segments: [String] = []
-        var currentSegment: [ASCII.Code] = []
-
-        for code in pathCodes {
-            if code == ASCII.Code.solidus {
-                segments.append(String(decoding: currentSegment.lazy.map({ $0.underlying }), as: UTF8.self))
-                currentSegment = []
-            } else {
-                currentSegment.append(code)
-            }
+        segments.reserveCapacity(units[start...].count { $0 == 0x2F } + 1)
+        while let end = units[start...].firstIndex(of: 0x2F) {
+            segments.append(String(text[start..<end]))
+            start = units.index(after: end)
         }
-        segments.append(String(decoding: currentSegment.lazy.map({ $0.underlying }), as: UTF8.self))
-
+        segments.append(String(text[start...]))
         self.init(__unchecked: (), segments: segments, isAbsolute: isAbsolute)
     }
 }
@@ -140,7 +85,8 @@ extension IETF.RFC.`3986`.URI.Path {
     }
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 }
 
@@ -168,9 +114,7 @@ extension IETF.RFC.`3986`.URI.Path {
 
     public func deletingLastSegment() -> Self {
         guard !segments.isEmpty else { return self }
-        var newSegments = segments
-        newSegments.removeLast()
-        return Self(__unchecked: (), segments: newSegments, isAbsolute: isAbsolute)
+        return Self(__unchecked: (), segments: Array(segments.dropLast()), isAbsolute: isAbsolute)
     }
 
     public var root: Root {
@@ -217,18 +161,22 @@ extension IETF.RFC.`3986`.URI.Path: ExpressibleByArrayLiteral {
 extension IETF.RFC.`3986`.URI.Path {
 
     func removingDotSegments() -> Self {
-        let text = IETF.RFC.`3986`.removeDotSegments(fromText: description)
-        let isAbsolute = text.hasPrefix("/")
-        let body = isAbsolute ? text.dropFirst() : text[...]
-        let segments: [String] =
-            body.isEmpty ? [] : body.split(separator: "/", omittingEmptySubsequences: false).map { String($0) }
-        return Self(__unchecked: (), segments: segments, isAbsolute: isAbsolute)
+        guard segments.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." || $0.utf8.contains(0x2F) }) else {
+            return self
+        }
+        return Self(__unchecked: (), text: IETF.RFC.`3986`.removeDotSegments(fromText: description))
     }
 }
 
 extension IETF.RFC.`3986`.URI.Path: CustomStringConvertible {
 
     public var description: String {
-        (isAbsolute ? "/" : "") + segments.joined(separator: "/")
+        var text = isAbsolute ? "/" : ""
+        text.reserveCapacity(segments.reduce(1) { $0 + $1.utf8.count + 1 })
+        for (index, segment) in segments.enumerated() {
+            if index > 0 { text += "/" }
+            text += segment
+        }
+        return text
     }
 }

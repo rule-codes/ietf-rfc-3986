@@ -3,8 +3,6 @@ extension IETF.RFC.`3986`.URI {
 }
 
 #if Coder
-    import Byte
-
     extension IETF.RFC.`3986`.URI {
 
         public func canonical(
@@ -14,29 +12,20 @@ extension IETF.RFC.`3986`.URI {
                 throw .port(.range(0))
             }
 
-            var value = ""
-            if let scheme = self.scheme {
-                value += "\(scheme.value):"
-            }
-            var host: [Byte] = []
-            IETF.RFC.`3986`.URI.Host.serialize(authority.host, into: &host)
-            value += "//"
-            if let userinfo = authority.userinfo ?? self.userinfo {
-                value += "\(userinfo.description)@"
-            }
-            value += String(decoding: host, as: UTF8.self)
-            if let port = authority.port {
-                value += ":\(port.value)"
-            }
-            value += self.path?.description ?? ""
-            if let query = self.query {
-                value += "?\(query.description)"
-            }
-            if let fragment = self.fragment {
-                value += "#\(fragment.value)"
-            }
-
-            return IETF.RFC.`3986`.URI(unchecked: value)
+            let authority = IETF.RFC.`3986`.URI.Authority(
+                userinfo: authority.userinfo ?? self.userinfo,
+                host: authority.host,
+                port: authority.port
+            )
+            return IETF.RFC.`3986`.URI(
+                unchecked: Self.text(
+                    scheme: scheme?.value,
+                    authority: authority.text,
+                    path: path?.description ?? "",
+                    query: query?.description,
+                    fragment: fragment?.value
+                )
+            )
         }
     }
 #endif

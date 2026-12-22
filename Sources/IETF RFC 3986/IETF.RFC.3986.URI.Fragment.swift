@@ -1,4 +1,3 @@
-import ASCII
 public import Byte
 
 extension IETF.RFC.`3986`.URI {
@@ -35,37 +34,34 @@ extension IETF.RFC.`3986`.URI.Fragment: Swift::RawRepresentable {
 extension IETF.RFC.`3986`.URI.Fragment {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        let text = String(string)
+        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
+    }
 
-        for byte in bytes {
-            let code: ASCII.Code
-            do throws(ASCII.Code.Error) {
-                code = try ASCII.Code(byte)
-            } catch {
-                switch error {
-                case .notASCII(let badByte):
-                    throw Error.invalidCharacter(
-                        String(decoding: bytes, as: UTF8.self),
-                        byte: badByte,
-                        reason: "non-ASCII byte in fragment"
-                    )
-                }
+    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    where Bytes.Element == Byte {
+        for unit in text.utf8 {
+            guard unit < 0x80 else {
+                throw Error.invalidCharacter(
+                    text,
+                    byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
+                    reason: "non-ASCII byte in fragment"
+                )
             }
-
-            if code == ASCII.Code.numberSign {
-                throw Error.containsHash(String(decoding: bytes, as: UTF8.self))
+            if unit == 0x23 {
+                throw Error.containsHash(text)
             }
-
-            if code == ASCII.Code.lf || code == ASCII.Code.cr {
-                throw Error.containsNewline(String(decoding: bytes, as: UTF8.self))
+            if unit == 0x0A || unit == 0x0D {
+                throw Error.containsNewline(text)
             }
         }
 
-        self.init(__unchecked: (), rawValue: String(decoding: bytes, as: UTF8.self))
+        self.init(__unchecked: (), rawValue: text)
     }
 }
 
