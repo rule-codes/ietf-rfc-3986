@@ -46,6 +46,10 @@ extension IETF.RFC.`3986`.URI {
         self.cache = Cache(value: stringValue, components: try Cache.validated(stringValue))
     }
 
+    public init(_ value: String) throws(IETF.RFC.`3986`.Error) {
+        self.cache = Cache(value: value, components: try Cache.validated(value))
+    }
+
     init(
         __unchecked _: Void,
         value: String
