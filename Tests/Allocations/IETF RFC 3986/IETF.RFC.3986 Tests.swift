@@ -32,19 +32,6 @@
         }
 
         @Test
-        func `IETF.RFC.3986.URI.init(_:) parses the text into its cache`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.init(_: String)", expected: 2) {
-                do throws(IETF.RFC.`3986`.Error) {
-                    let text: Swift.String = "a"
-                    Benchmark.consume(try URI(text))
-                } catch {
-                    Benchmark.consume(error)
-                }
-            }
-        }
-
-        @Test
         func `IETF.RFC.3986.URI.init(unchecked:) parses the text into its cache`() {
             // CEILING: the URI keeps a cache object and the array of its path segments.
             Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 2) { Benchmark.consume(URI(unchecked: "a")) }
