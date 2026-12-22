@@ -73,6 +73,8 @@ extension IETF.RFC.`3986`.URI {
         cache.host
     }
 
+    // swift-linter:disable:next raw concept
+    // REASON: the host text exactly as written, percent-encoding and brackets kept, which Host does not hold.
     public var writtenHost: Substring? {
         cache.components.host
     }
