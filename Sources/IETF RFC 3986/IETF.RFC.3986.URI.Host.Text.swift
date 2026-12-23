@@ -47,4 +47,7 @@
             }
         }
     }
+
+    extension IETF.RFC.`3986`.URI.Host.Text: Swift.Equatable {}
+    extension IETF.RFC.`3986`.URI.Host.Text: Swift.Hashable {}
 #endif
