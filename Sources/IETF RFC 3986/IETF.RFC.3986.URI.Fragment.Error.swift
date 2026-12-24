@@ -9,6 +9,8 @@ extension IETF.RFC.`3986`.URI.Fragment {
         case containsNewline(_ value: String)
 
         case invalidCharacter(_ value: String, byte: Byte, reason: String)
+
+        case invalidPercentEncoding(_ value: String, reason: String)
     }
 }
 
@@ -23,6 +25,9 @@ extension IETF.RFC.`3986`.URI.Fragment.Error: CustomStringConvertible {
 
         case .invalidCharacter(let value, let byte, let reason):
             return "Fragment '\(value)' has invalid byte 0x\(String(byte.bitPattern, radix: 16)): \(reason)"
+
+        case .invalidPercentEncoding(let value, let reason):
+            return "Fragment '\(value)' has invalid percent-encoding: \(reason)"
         }
     }
 }

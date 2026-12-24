@@ -15,15 +15,21 @@ extension IETF.RFC.`3986`.URI {
 
         public let port: IETF.RFC.`3986`.URI.Port?
 
+        // swift-linter:disable:next raw concept
+        // REASON: port = *DIGIT allows a number that URI.Port cannot hold; these are its digits exactly as written.
+        public let unheldPort: String?
+
         init(
             __unchecked _: Void,
             userinfo: IETF.RFC.`3986`.URI.Userinfo?,
             host: IETF.RFC.`3986`.URI.Host,
-            port: IETF.RFC.`3986`.URI.Port?
+            port: IETF.RFC.`3986`.URI.Port?,
+            unheldPort: String? = nil
         ) {
             self.userinfo = userinfo
             self.host = host
             self.port = port
+            self.unheldPort = unheldPort
         }
 
         public init(
@@ -79,14 +85,17 @@ extension IETF.RFC.`3986`.URI.Authority {
             portText = nil
         }
 
-        let port: IETF.RFC.`3986`.URI.Port?
-        if let portText {
-            guard let number = UInt16(portText) else {
+        var port: IETF.RFC.`3986`.URI.Port?
+        var unheldPort: String?
+        if let portText, !portText.isEmpty {
+            guard portText.utf8.allSatisfy({ (0x30...0x39).contains($0) }) else {
                 throw Error.invalidPort(String(portText))
             }
-            port = IETF.RFC.`3986`.URI.Port(number)
-        } else {
-            port = nil
+            if let number = UInt16(portText) {
+                port = IETF.RFC.`3986`.URI.Port(number)
+            } else {
+                unheldPort = String(portText)
+            }
         }
 
         let host: IETF.RFC.`3986`.URI.Host
@@ -96,7 +105,7 @@ extension IETF.RFC.`3986`.URI.Authority {
             throw Error.invalidHost(String(hostText), underlying: error)
         }
 
-        self.init(__unchecked: (), userinfo: userinfo, host: host, port: port)
+        self.init(__unchecked: (), userinfo: userinfo, host: host, port: port, unheldPort: unheldPort)
     }
 }
 
@@ -148,9 +157,9 @@ extension IETF.RFC.`3986`.URI.Authority.Error {
 
             IETF.RFC.`3986`.URI.Host.serialize(authority.host, into: &buffer)
 
-            if let port = authority.port {
+            if let port = authority.port?.description ?? authority.unheldPort {
                 buffer.append(ASCII.Code.colon)
-                for byte in String(port.value).utf8 { buffer.append(ASCII.Code(byte)) }
+                for byte in port.utf8 { buffer.append(ASCII.Code(byte)) }
             }
         }
 
@@ -165,9 +174,9 @@ extension IETF.RFC.`3986`.URI.Authority.Error {
 
             IETF.RFC.`3986`.URI.Host.serialize(authority.host, into: &buffer)
 
-            if let port = authority.port {
+            if let port = authority.port?.description ?? authority.unheldPort {
                 buffer.append(ASCII.Code.colon.byte)
-                IETF.RFC.`3986`.URI.Port.serialize(port, into: &buffer)
+                buffer.append(contentsOf: port.utf8.lazy.map(Byte.init(bitPattern:)))
             }
         }
     }
@@ -181,9 +190,9 @@ extension IETF.RFC.`3986`.URI.Authority.Error {
                 text += "@"
             }
             IETF.RFC.`3986`.URI.Host.Text.write(host) { text.unicodeScalars.append(Unicode.Scalar($0.underlying)) }
-            if let port {
+            if let port = port?.description ?? unheldPort {
                 text += ":"
-                text += port.description
+                text += port
             }
             return text
         }

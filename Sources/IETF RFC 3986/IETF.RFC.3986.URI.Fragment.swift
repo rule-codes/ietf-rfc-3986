@@ -50,19 +50,30 @@ extension IETF.RFC.`3986`.URI.Fragment {
 
     private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        for unit in text.utf8 {
-            guard unit < 0x80 else {
-                throw Error.invalidCharacter(
-                    text,
-                    byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
-                    reason: "non-ASCII byte in fragment"
-                )
-            }
-            if unit == 0x23 {
+        switch IETF.RFC.`3986`.Grammar.defect(
+            in: text,
+            decodedFrom: bytes,
+            allowedRawByte: IETF.RFC.`3986`.Grammar.isQueryOrFragmentChar
+        ) {
+        case nil:
+            break
+
+        case .notASCII(let byte):
+            throw Error.invalidCharacter(text, byte: byte, reason: "non-ASCII byte in fragment")
+
+        case .percentEncoding(let reason):
+            throw Error.invalidPercentEncoding(text, reason: reason)
+
+        case .refused(let byte):
+            switch byte.bitPattern {
+            case 0x23:
                 throw Error.containsHash(text)
-            }
-            if unit == 0x0A || unit == 0x0D {
+
+            case 0x0A, 0x0D:
                 throw Error.containsNewline(text)
+
+            default:
+                throw Error.invalidCharacter(text, byte: byte, reason: "byte outside the fragment rule of RFC 3986 section 3.5")
             }
         }
 

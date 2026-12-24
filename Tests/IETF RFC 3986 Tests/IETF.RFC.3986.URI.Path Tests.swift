@@ -5,23 +5,36 @@ import Testing
 @Suite struct `IETF.RFC.3986.URI.Path Tests` {
 
     @Test func `segments make a rooted path, or an unrooted one when asked`() throws {
-        let rooted = try IETF.RFC.`3986`.URI.Path(segments: ["a b", "c"])
-        #expect(rooted.description == "/a b/c")
+        let rooted = try IETF.RFC.`3986`.URI.Path(segments: ["a%20b", "c"])
+        #expect(rooted.description == "/a%20b/c")
         #expect(rooted.root == .rooted)
         let unrooted = try IETF.RFC.`3986`.URI.Path(segments: ["a", "b"], root: .unrooted)
         #expect(unrooted.description == "a/b")
         #expect(unrooted.root == .unrooted)
     }
 
-    @Test func `a segment holds no separator and no whitespace but a space`() {
+    @Test func `a segment holds pchar and full percent-encodings only`() {
         #expect(throws: IETF.RFC.`3986`.URI.Path.Error.segmentContainsSeparator("a/b")) {
             try IETF.RFC.`3986`.URI.Path(segments: ["a/b"])
         }
-        #expect(throws: IETF.RFC.`3986`.URI.Path.Error.segmentContainsWhitespace("a\tb")) {
-            try IETF.RFC.`3986`.URI.Path(segments: ["a\tb"])
+        for segment in ["a b", "a\tb", "a\nb", "a?b", "a#b", "a^b", "[a]", "%zz"] {
+            #expect(throws: IETF.RFC.`3986`.URI.Path.Error.self) { try IETF.RFC.`3986`.URI.Path(segments: [segment]) }
         }
-        #expect(throws: IETF.RFC.`3986`.URI.Path.Error.segmentContainsWhitespace("a\nb")) {
-            try IETF.RFC.`3986`.URI.Path(segments: ["a\nb"])
+    }
+
+    @Test func `path text holds pchar, the separator and full percent-encodings only`() throws {
+        for text in ["fred@example.com", "/a/b;v=1.1/c,d", "/%7Bx%7D", ""] {
+            #expect(try IETF.RFC.`3986`.URI.Path(text).description == text)
+        }
+        for text in ["/a b", "/a?b#c", "/a^b", "/a[0]", "/a%2"] {
+            #expect(throws: IETF.RFC.`3986`.URI.Path.Error.self) { try IETF.RFC.`3986`.URI.Path(text) }
+        }
+    }
+
+    @Test func `an array literal outside pchar stops the program`() async {
+        await #expect(processExitsWith: .failure) {
+            let path: IETF.RFC.`3986`.URI.Path = ["a?b"]
+            _ = path
         }
     }
 

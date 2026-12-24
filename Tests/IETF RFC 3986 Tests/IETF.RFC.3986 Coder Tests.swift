@@ -115,11 +115,18 @@
         }
 
         @Test
-        func `rejects an empty host`() {
+        func `reads an empty host`() throws {
             var input = [Byte](utf8: "/path")[...]
-            #expect(throws: IETF.RFC.`3986`.URI.Host.Error.empty) {
-                try IETF.RFC.`3986`.URI.Host.coder.parse(&input)
-            }
+            #expect(try IETF.RFC.`3986`.URI.Host.coder.parse(&input) == .registeredName(""))
+            #expect(input.count == 5)
+        }
+
+        @Test
+        func `reads a URI with an empty host`() throws {
+            var input = [Byte](utf8: "file:///x")[...]
+            let uri = try IETF.RFC.`3986`.URI.coder.parse(&input)
+            #expect(uri.value == "file:///x")
+            #expect(uri.host == .registeredName(""))
         }
     }
 

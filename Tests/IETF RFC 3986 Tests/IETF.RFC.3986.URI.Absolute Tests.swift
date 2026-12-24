@@ -10,15 +10,17 @@ import Testing
         #expect(absolute.uri == text)
     }
 
-    @Test func `a relative reference, a fragment and a bare scheme are refused`() {
+    @Test func `a relative reference and a fragment are refused`() {
         #expect(throws: IETF.RFC.`3986`.Error.invalidURI("/a: an absolute URI has a scheme")) {
             try IETF.RFC.`3986`.URI.Absolute("/a")
         }
         #expect(throws: IETF.RFC.`3986`.Error.invalidURI("https://example.com#a: an absolute URI has no fragment")) {
             try IETF.RFC.`3986`.URI.Absolute("https://example.com#a")
         }
-        #expect(throws: IETF.RFC.`3986`.Error.invalidURI("https:: an absolute URI has something after its scheme")) {
-            try IETF.RFC.`3986`.URI.Absolute("https:")
-        }
+    }
+
+    @Test(arguments: ["https:", "file:///", "x:/", "about:", "dav:", "x:?q"])
+    func `the path of an absolute URI may be empty`(text: String) throws {
+        #expect(try IETF.RFC.`3986`.URI.Absolute(text).description == text)
     }
 }

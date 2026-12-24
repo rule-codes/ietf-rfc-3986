@@ -11,6 +11,9 @@ extension IETF.RFC.`3986`.URI {
             if let port = authority.port, port.value == 0 {
                 throw .port(.range(0))
             }
+            if let unheld = authority.unheldPort {
+                throw IETF.RFC.`3986`.URI.Canonicalization.refusal(ofUnheldPort: unheld)
+            }
 
             let authority = IETF.RFC.`3986`.URI.Authority(
                 userinfo: authority.userinfo ?? self.userinfo,
@@ -39,8 +42,9 @@ extension IETF.RFC.`3986`.URI.Canonicalization {
             throw .host(.empty)
         }
 
+        let authority: IETF.RFC.`3986`.URI.Authority
         do throws(IETF.RFC.`3986`.URI.Authority.Error) {
-            return try IETF.RFC.`3986`.URI.Authority(text)
+            authority = try IETF.RFC.`3986`.URI.Authority(text)
         } catch {
             if let port = Self.port(in: text) {
                 if let value = Int(port) {
@@ -50,6 +54,18 @@ extension IETF.RFC.`3986`.URI.Canonicalization {
             }
             throw .host(.invalid(text))
         }
+        if let unheld = authority.unheldPort {
+            throw refusal(ofUnheldPort: unheld)
+        }
+        guard authority.host != .registeredName("") else {
+            throw .host(.empty)
+        }
+        return authority
+    }
+
+    static func refusal(ofUnheldPort digits: String) -> IETF.RFC.`3986`.URI.Canonicalization.Error {
+        guard let value = Int(digits) else { return .port(.invalid(digits)) }
+        return .port(.range(value))
     }
 
     private static func port(in authority: String) -> String? {

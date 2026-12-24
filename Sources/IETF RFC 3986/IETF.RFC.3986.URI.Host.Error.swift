@@ -4,8 +4,6 @@ extension IETF.RFC.`3986`.URI.Host {
 
     @frozen public enum Error: Swift::Error, Equatable {
 
-        case empty
-
         case invalidIPv6(_ value: String, reason: String)
 
         case invalidIPv4(_ value: String, reason: String)
@@ -19,9 +17,6 @@ extension IETF.RFC.`3986`.URI.Host {
 extension IETF.RFC.`3986`.URI.Host.Error: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .empty:
-            return "Host cannot be empty"
-
         case .invalidIPv6(let value, let reason):
             return "Invalid IPv6 address '\(value)': \(reason)"
 

@@ -36,7 +36,7 @@ extension IETF.RFC.`3986`.URI.Path {
         switch IETF.RFC.`3986`.Grammar.defect(
             in: text,
             decodedFrom: bytes,
-            allowedRawByte: { $0 != 0x0A && $0 != 0x0D }
+            allowedRawByte: { IETF.RFC.`3986`.Grammar.isPchar($0) || $0 == 0x2F }
         ) {
         case nil:
             self.init(__unchecked: (), text: text)
@@ -48,7 +48,7 @@ extension IETF.RFC.`3986`.URI.Path {
             throw Error.invalidPercentEncoding(text, reason: reason)
 
         case .refused(let byte):
-            throw Error.invalidCharacter(text, byte: byte, reason: "Path cannot contain newlines")
+            throw Error.invalidCharacter(text, byte: byte, reason: "byte outside the path rule of RFC 3986 section 3.3")
         }
     }
 
@@ -81,8 +81,19 @@ extension IETF.RFC.`3986`.URI.Path {
                 throw Error.segmentContainsSeparator(segment)
             }
 
-            if segment.contains(where: { $0.isNewline || ($0.isWhitespace && $0 != " ") }) {
-                throw Error.segmentContainsWhitespace(segment)
+            switch IETF.RFC.`3986`.Grammar.defect(
+                in: segment,
+                decodedFrom: segment.utf8.lazy.map(Byte.init(bitPattern:)),
+                allowedRawByte: IETF.RFC.`3986`.Grammar.isPchar
+            ) {
+            case nil:
+                break
+
+            case .percentEncoding(let reason):
+                throw Error.invalidPercentEncoding(segment, reason: reason)
+
+            case .notASCII(let byte), .refused(let byte):
+                throw Error.invalidCharacter(segment, byte: byte, reason: "byte outside pchar")
             }
         }
 
@@ -159,7 +170,11 @@ extension IETF.RFC.`3986`.URI.Path: Swift::Collection {
 extension IETF.RFC.`3986`.URI.Path: ExpressibleByArrayLiteral {
 
     public init(arrayLiteral elements: String...) {
-        self.init(__unchecked: (), segments: elements, isAbsolute: true)
+        do throws(Error) {
+            try self.init(segments: elements)
+        } catch {
+            preconditionFailure(error.description)
+        }
     }
 }
 

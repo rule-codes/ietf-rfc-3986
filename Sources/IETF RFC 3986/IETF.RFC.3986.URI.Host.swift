@@ -35,10 +35,6 @@ extension IETF.RFC.`3986`.URI.Host {
 
     private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard let first = text.utf8.first else {
-            throw Error.empty
-        }
-
         if let unit = text.utf8.first(where: { $0 >= 0x80 }) {
             throw Error.invalidCharacter(
                 text,
@@ -47,7 +43,7 @@ extension IETF.RFC.`3986`.URI.Host {
             )
         }
 
-        if first == 0x5B {
+        if text.utf8.first == 0x5B {
             guard text.utf8.last == 0x5D else {
                 throw Error.invalidIPv6(text, reason: "Missing closing bracket")
             }
@@ -64,10 +60,21 @@ extension IETF.RFC.`3986`.URI.Host {
             }
         }
 
-        if let unit = text.utf8.first(where: { !IETF.RFC.`3986`.Grammar.isRegNameChar($0) }) {
+        switch IETF.RFC.`3986`.Grammar.defect(
+            in: text,
+            decodedFrom: bytes,
+            allowedRawByte: IETF.RFC.`3986`.Grammar.isRegNameChar
+        ) {
+        case nil:
+            break
+
+        case .percentEncoding(let reason):
+            throw Error.invalidRegisteredName(text, reason: reason)
+
+        case .notASCII(let byte), .refused(let byte):
             throw Error.invalidCharacter(
                 text,
-                byte: Byte(bitPattern: unit),
+                byte: byte,
                 reason: "Only unreserved, sub-delims, and percent-encoded allowed in registered name"
             )
         }

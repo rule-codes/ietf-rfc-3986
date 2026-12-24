@@ -10,10 +10,10 @@ import Testing
         #expect(port != .unterminatedIPv6("x"))
         #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.unterminatedIPv6("[::1")) { try IETF.RFC.`3986`.URI.Authority("[::1") }
         #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.invalidCharactersAfterIPv6("x")) { try IETF.RFC.`3986`.URI.Authority("[::1]x") }
-        #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.invalidHost("a b", underlying: IETF.RFC.`3986`.URI.Host.Error.empty)) {
+        #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.invalidHost("a b", underlying: IETF.RFC.`3986`.URI.Host.Error.invalidRegisteredName("", reason: ""))) {
             try IETF.RFC.`3986`.URI.Authority("a b")
         }
-        #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.invalidUserinfo("a b", underlying: IETF.RFC.`3986`.URI.Host.Error.empty)) {
+        #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.invalidUserinfo("a b", underlying: IETF.RFC.`3986`.URI.Host.Error.invalidRegisteredName("", reason: ""))) {
             try IETF.RFC.`3986`.URI.Authority("a b@example.com")
         }
     }

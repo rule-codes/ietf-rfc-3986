@@ -83,6 +83,17 @@ extension IETF.RFC.`3986`.URI {
         cache.port
     }
 
+    // swift-linter:disable:next raw concept
+    // REASON: port = *DIGIT allows a number that URI.Port cannot hold; these are its digits exactly as written.
+    public var unheldPort: Substring? {
+        guard cache.port == nil, let written = cache.components.port, !written.isEmpty else { return nil }
+        return written
+    }
+
+    fileprivate var portText: String? {
+        port?.description ?? unheldPort.map(String.init)
+    }
+
     public var path: Path? {
         cache.path
     }
@@ -102,7 +113,7 @@ extension IETF.RFC.`3986`.URI {
 
     // swift-linter:disable:next raw concept
     // REASON: this assembles the text of a URI; the host here is the host text as it is written into that text.
-    fileprivate func authorityText(host: some StringProtocol, port: Port?) -> String {
+    fileprivate func authorityText(host: some StringProtocol, port: String?) -> String {
         var text = ""
         if let userinfo {
             text += userinfo.description
@@ -111,7 +122,7 @@ extension IETF.RFC.`3986`.URI {
         text += host
         if let port {
             text += ":"
-            text += port.description
+            text += port
         }
         return text
     }
@@ -173,9 +184,9 @@ extension IETF.RFC.`3986`.URI {
         var baseString = uriScheme.value
         baseString += "://"
         baseString += uriHost
-        if let uriPort = port {
+        if let writtenPort = portText {
             baseString += ":"
-            baseString += uriPort.description
+            baseString += writtenPort
         }
         return IETF.RFC.`3986`.URI(unchecked: baseString)
     }
@@ -207,9 +218,14 @@ extension IETF.RFC.`3986`.URI {
                 text += "@"
             }
             text += encoding(encoding(String(components.host ?? "")).lowercased())
-            if let port, !Self.isDefault(port: port, for: normalizedScheme) {
+            if let port {
+                if !Self.isDefault(port: port, for: normalizedScheme) {
+                    text += ":"
+                    text += port.description
+                }
+            } else if let unheldPort {
                 text += ":"
-                text += port.description
+                text += unheldPort
             }
             authority = text
             if normalizedPath.isEmpty, ["http", "https", "ftp"].contains(normalizedScheme) {
@@ -256,7 +272,7 @@ extension IETF.RFC.`3986`.URI {
         }
 
         if let host = validatedHostText {
-            result += "//\(authorityText(host: host, port: port))"
+            result += "//\(authorityText(host: host, port: portText))"
         }
 
         if let path = normalizedPath {
@@ -343,7 +359,7 @@ extension IETF.RFC.`3986`.URI {
         return IETF.RFC.`3986`.URI(
             unchecked: Self.text(
                 scheme: scheme?.value,
-                authority: validatedHostText.map { authorityText(host: $0, port: port) },
+                authority: validatedHostText.map { authorityText(host: $0, port: portText) },
                 path: newPath,
                 query: query?.description,
                 fragment: fragment?.value
@@ -369,7 +385,7 @@ extension IETF.RFC.`3986`.URI {
         return IETF.RFC.`3986`.URI(
             unchecked: Self.text(
                 scheme: scheme?.value,
-                authority: validatedHostText.map { authorityText(host: $0, port: port) },
+                authority: validatedHostText.map { authorityText(host: $0, port: portText) },
                 path: path?.description ?? "",
                 query: newQuery,
                 fragment: fragment?.value
@@ -405,7 +421,7 @@ extension IETF.RFC.`3986`.URI {
         IETF.RFC.`3986`.URI(
             unchecked: Self.text(
                 scheme: scheme?.value,
-                authority: validatedHostText.map { authorityText(host: $0, port: port) },
+                authority: validatedHostText.map { authorityText(host: $0, port: portText) },
                 path: path?.description ?? "",
                 query: query?.description,
                 fragment: fragment?.value

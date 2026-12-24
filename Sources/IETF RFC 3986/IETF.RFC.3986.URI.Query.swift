@@ -57,7 +57,7 @@ extension IETF.RFC.`3986`.URI.Query {
         switch IETF.RFC.`3986`.Grammar.defect(
             in: text,
             decodedFrom: bytes,
-            allowedRawByte: { $0 != 0x0A && $0 != 0x0D && $0 != 0x23 }
+            allowedRawByte: IETF.RFC.`3986`.Grammar.isQueryOrFragmentChar
         ) {
         case nil:
             self.init(__unchecked: (), rawValue: text, parameters: Self.parameters(of: text))
@@ -69,13 +69,7 @@ extension IETF.RFC.`3986`.URI.Query {
             throw Error.invalidPercentEncoding(text, reason: reason)
 
         case .refused(let byte):
-            throw Error.invalidCharacter(
-                text,
-                byte: byte,
-                reason: byte.bitPattern == 0x23
-                    ? "Query cannot contain '#' (use for fragment instead)"
-                    : "Query cannot contain newlines"
-            )
+            throw Error.invalidCharacter(text, byte: byte, reason: "byte outside the query rule of RFC 3986 section 3.4")
         }
     }
 
@@ -209,14 +203,26 @@ extension IETF.RFC.`3986`.URI.Query: Swift::Collection {
 extension IETF.RFC.`3986`.URI.Query: ExpressibleByArrayLiteral {
 
     public init(arrayLiteral elements: (key: String, value: String?)...) {
-        self.init(unchecked: elements)
+        self.init(literal: elements)
     }
 }
 
 extension IETF.RFC.`3986`.URI.Query: ExpressibleByDictionaryLiteral {
 
     public init(dictionaryLiteral elements: (String, String)...) {
-        self.init(unchecked: elements.map { (key: $0, value: $1) })
+        self.init(literal: elements.map { (key: $0, value: $1) })
+    }
+}
+
+extension IETF.RFC.`3986`.URI.Query {
+
+    private init(literal parameters: [(key: String, value: String?)]) {
+        do throws(Error) {
+            _ = try Self(Self.text(of: parameters))
+        } catch {
+            preconditionFailure(error.description)
+        }
+        self.init(unchecked: parameters)
     }
 }
 

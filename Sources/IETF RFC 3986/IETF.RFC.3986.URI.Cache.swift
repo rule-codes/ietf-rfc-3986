@@ -1,3 +1,5 @@
+import Byte
+
 extension IETF.RFC.`3986`.URI {
 
     @usableFromInline final class Cache: Sendable {
@@ -22,7 +24,9 @@ extension IETF.RFC.`3986`.URI {
             self.scheme = Self.parsed(components.scheme) { try Scheme($0) }
             self.userinfo = Self.parsed(components.userinfo) { try Userinfo($0) }
             self.host = Self.parsed(components.host) { try Host($0) }
-            self.port = components.port.map { Port($0) }
+            self.port = Self.parsed(components.port) { written throws(Port.Error) in
+                try Port(ascii: written.utf8.map { Byte(bitPattern: $0) })
+            }
             self.path = Self.parsed(components.path) { try Path($0) }
             self.query = Self.parsed(components.query) { try Query($0) }
             self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
@@ -86,7 +90,7 @@ extension IETF.RFC.`3986`.URI.Cache {
 
         var userinfo: Substring?
         var host: Substring?
-        var port: UInt16?
+        var port: Substring?
         if let authority {
             (userinfo, host, port) = parseAuthority(authority)
         }
@@ -105,7 +109,7 @@ extension IETF.RFC.`3986`.URI.Cache {
 
     fileprivate static func parseAuthority(
         _ authority: Substring
-    ) -> (userinfo: Substring?, host: Substring?, port: UInt16?) {
+    ) -> (userinfo: Substring?, host: Substring, port: Substring?) {
         var remaining = authority
         var userinfo: Substring?
 
@@ -114,14 +118,14 @@ extension IETF.RFC.`3986`.URI.Cache {
             remaining = remaining[remaining.index(after: atIndex)...]
         }
 
-        if let colonIndex = remaining.lastIndex(of: ":"),
-            let port = UInt16(remaining[remaining.index(after: colonIndex)...])
-        {
-            let host = remaining[..<colonIndex]
-            return (userinfo, host.isEmpty ? nil : host, port)
+        if let colonIndex = remaining.lastIndex(of: ":") {
+            let written = remaining[remaining.index(after: colonIndex)...]
+            if written.utf8.allSatisfy({ (0x30...0x39).contains($0) }) {
+                return (userinfo, remaining[..<colonIndex], written)
+            }
         }
 
-        return (userinfo, remaining.isEmpty ? nil : remaining, nil)
+        return (userinfo, remaining, nil)
     }
 }
 
