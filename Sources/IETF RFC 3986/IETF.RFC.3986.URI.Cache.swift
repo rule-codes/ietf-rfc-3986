@@ -23,11 +23,11 @@ extension IETF.RFC.`3986`.URI {
             self.components = components
             self.scheme = Self.parsed(components.scheme) { try Scheme($0) }
             self.userinfo = Self.parsed(components.userinfo) { try Userinfo($0) }
-            self.host = Self.parsed(components.host) { try Host($0) }
-            self.port = Self.parsed(components.port) { written throws(Port.Error) in
+            self.host = Self.parsed(components.hostText) { try Host($0) }
+            self.port = Self.parsed(components.portText) { written throws(Port.Error) in
                 try Port(ascii: written.utf8.map { Byte(bitPattern: $0) })
             }
-            self.path = Self.parsed(components.path) { try Path($0) }
+            self.path = Self.parsed(components.pathText) { try Path($0) }
             self.query = Self.parsed(components.query) { try Query($0) }
             self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
         }
@@ -51,15 +51,13 @@ extension IETF.RFC.`3986`.URI.Cache {
 
 extension IETF.RFC.`3986`.URI.Cache {
 
-    // swift-linter:disable:next raw concept
-    // REASON: this scan is what validates URI text into a URI; its input is the text that is not yet a URI.
-    fileprivate static func parseURI(_ uri: String) -> ParsedComponents {
+    fileprivate static func parseURI(_ text: String) -> ParsedComponents {
         var scheme: Substring?
         var authority: Substring?
         var query: Substring?
         var fragment: Substring?
 
-        var remaining = Substring(uri)
+        var remaining = Substring(text)
 
         if let fragmentIndex = remaining.firstIndex(of: "#") {
             fragment = remaining[remaining.index(after: fragmentIndex)...]
@@ -99,9 +97,9 @@ extension IETF.RFC.`3986`.URI.Cache {
             scheme: scheme,
             authority: authority,
             userinfo: userinfo,
-            host: host,
-            port: port,
-            path: path,
+            hostText: host,
+            portText: port,
+            pathText: path,
             query: query,
             fragment: fragment
         )
@@ -158,7 +156,7 @@ extension IETF.RFC.`3986`.URI.Cache {
             else { return nil }
         }
 
-        if let host = components.host {
+        if let host = components.hostText {
             do throws(IETF.RFC.`3986`.URI.Host.Error) {
                 _ = try IETF.RFC.`3986`.URI.Host(host)
             } catch {
@@ -166,7 +164,7 @@ extension IETF.RFC.`3986`.URI.Cache {
             }
         }
 
-        if let path = components.path {
+        if let path = components.pathText {
             guard
                 IETF.RFC.`3986`.Grammar.isGrammarValid(
                     path.utf8,
@@ -174,7 +172,7 @@ extension IETF.RFC.`3986`.URI.Cache {
                 )
             else { return nil }
 
-            if components.scheme == nil, components.host == nil, !path.hasPrefix("/") {
+            if components.scheme == nil, components.hostText == nil, !path.hasPrefix("/") {
                 let firstSegment = path.prefix(while: { $0 != "/" })
                 guard !firstSegment.contains(":") else { return nil }
             }

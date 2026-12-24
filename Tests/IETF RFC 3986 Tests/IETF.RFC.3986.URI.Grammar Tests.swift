@@ -43,7 +43,7 @@ import Testing
 
     @Test func `an empty host and no authority are two answers`() throws {
         #expect(try IETF.RFC.`3986`.URI("file:///etc/hosts").host == .registeredName(""))
-        #expect(try IETF.RFC.`3986`.URI("file:///etc/hosts").writtenHost?.isEmpty == true)
+        #expect(try IETF.RFC.`3986`.URI("file:///etc/hosts").writtenHost?.text.isEmpty == true)
         #expect(try IETF.RFC.`3986`.URI("mailto:John.Doe@example.com").host == nil)
         #expect(try IETF.RFC.`3986`.URI("file:///etc/hosts").normalized().value == "file:///etc/hosts")
         #expect(try IETF.RFC.`3986`.URI.Host("") == .registeredName(""))

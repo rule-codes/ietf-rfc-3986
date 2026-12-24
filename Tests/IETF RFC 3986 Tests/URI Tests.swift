@@ -400,9 +400,9 @@ extension `URI Tests` {
 
         @Test
         func `keeps the case and the escapes of the host`() throws {
-            #expect(try IETF.RFC.`3986`.URI("x://u@%2FVar%2FRun:1/d").writtenHost == "%2FVar%2FRun")
-            #expect(try IETF.RFC.`3986`.URI("x://[::1]:1").writtenHost == "[::1]")
-            #expect(try IETF.RFC.`3986`.URI("x:///d").writtenHost?.isEmpty == true)
+            #expect(try IETF.RFC.`3986`.URI("x://u@%2FVar%2FRun:1/d").writtenHost?.text == "%2FVar%2FRun")
+            #expect(try IETF.RFC.`3986`.URI("x://[::1]:1").writtenHost?.text == "[::1]")
+            #expect(try IETF.RFC.`3986`.URI("x:///d").writtenHost?.text.isEmpty == true)
         }
     }
 }

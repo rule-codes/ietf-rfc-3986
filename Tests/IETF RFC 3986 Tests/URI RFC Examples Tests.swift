@@ -26,7 +26,7 @@ extension `URI RFC Examples Tests` {
         func `The two example URIs of section 3 give their parts`() throws {
             let foo = try IETF.RFC.`3986`.URI("foo://example.com:8042/over/there?name=ferret#nose")
             #expect(foo.scheme?.value == "foo")
-            #expect(foo.writtenHost == "example.com")
+            #expect(foo.writtenHost?.text == "example.com")
             #expect(foo.port?.value == 8042)
             #expect(foo.path?.description == "/over/there")
             #expect(foo.query?.description == "name=ferret")
@@ -99,7 +99,7 @@ extension `URI RFC Examples Tests` {
         @Test
         func `The host of the misleading URI is the address (section 7.6)`() throws {
             let uri = try IETF.RFC.`3986`.URI("ftp://cnn.example.com&story=breaking_news@10.0.0.1/top_story.htm")
-            #expect(uri.writtenHost == "10.0.0.1")
+            #expect(uri.writtenHost?.text == "10.0.0.1")
             #expect(uri.host?.ipv4Address != nil)
         }
 

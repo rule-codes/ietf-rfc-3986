@@ -15,8 +15,6 @@ extension IETF.RFC.`3986`.URI {
 
         public let port: IETF.RFC.`3986`.URI.Port?
 
-        // swift-linter:disable:next raw concept
-        // REASON: port = *DIGIT allows a number that URI.Port cannot hold; these are its digits exactly as written.
         public let unheldPort: String?
 
         init(

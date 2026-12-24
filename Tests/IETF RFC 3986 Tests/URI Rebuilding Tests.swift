@@ -21,7 +21,7 @@ extension `URI Rebuilding Tests` {
 
         static func parts(of text: String) throws -> [String?] {
             let parts = try IETF.RFC.`3986`.URI.Cache.validated(text)
-            return [parts.scheme, parts.authority, parts.path, parts.query, parts.fragment].map { $0.map(String.init) }
+            return [parts.scheme, parts.authority, parts.pathText, parts.query, parts.fragment].map { $0.map(String.init) }
         }
 
         @Test(arguments: texts)
