@@ -1,4 +1,5 @@
 #if Coder
+    import Binary
     public import Byte
     public import Coder
     public import Cursor
@@ -80,7 +81,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(output.value, into: &buffer)
+            buffer.append(utf8: output.value)
         }
 
         private static func consume(_ literal: String, _ input: inout Input) -> Bool {

@@ -1,4 +1,5 @@
 #if Coder
+    import Binary
     public import Byte
     public import Coder
     public import Cursor
@@ -27,7 +28,7 @@
                 input.seek(to: start)
                 throw .invalidStart(String(decoding: [first], as: UTF8.self), byte: first)
             }
-            let rest = Scan.run(&input, while: IETF.RFC.`3986`.Grammar.isSchemeChar)
+            let rest = input.take { IETF.RFC.`3986`.Grammar.isSchemeChar($0.bitPattern) }
             do throws(Failure) {
                 return try IETF.RFC.`3986`.URI.Scheme(ascii: [first] + rest)
             } catch {
@@ -37,7 +38,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(output.description, into: &buffer)
+            buffer.append(utf8: output.description)
         }
     }
 #endif

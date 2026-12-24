@@ -59,6 +59,7 @@ let package = Package(
             url: "https://github.com/rule-codes/binary",
             branch: "main",
             traits: [
+                .trait(name: "Byte", condition: .when(traits: ["Coder"])),
                 .trait(name: "LEB128", condition: .when(traits: ["Coder"])),
                 .trait(name: "Serializer", condition: .when(traits: ["Coder"])),
             ]

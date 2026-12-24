@@ -39,7 +39,7 @@
                 }
             } else {
                 input.seek(to: mark)
-                bytes = Scan.run(&input, while: IETF.RFC.`3986`.Grammar.isRegNameChar)
+                bytes = input.take { IETF.RFC.`3986`.Grammar.isRegNameChar($0.bitPattern) }
             }
 
             do throws(Failure) {

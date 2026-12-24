@@ -1,4 +1,5 @@
 #if Coder
+    import Binary
     public import Byte
     public import Coder
     public import Cursor
@@ -20,7 +21,7 @@
 
         public borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
             let start = input.checkpoint
-            let bytes = Scan.run(&input) { byte in (0x30...0x39).contains(byte) }
+            let bytes = input.take { (0x30...0x39).contains($0.bitPattern) }
             do throws(Failure) {
                 return try IETF.RFC.`3986`.URI.Port(ascii: bytes)
             } catch {
@@ -30,7 +31,7 @@
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {
-            Scan.append(String(output.value), into: &buffer)
+            buffer.append(utf8: String(output.value))
         }
     }
 #endif
