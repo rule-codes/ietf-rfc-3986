@@ -250,7 +250,7 @@ extension `URI Tests` {
         func `Parse path`() throws {
             let string = "https://example.com/path/to/resource"
             let uri = try IETF.RFC.`3986`.URI(string)
-            #expect(uri.path?.description == "/path/to/resource")
+            #expect(uri.path.description == "/path/to/resource")
         }
 
         @Test
@@ -274,7 +274,7 @@ extension `URI Tests` {
             #expect(uri.scheme?.value == "https")
             #expect(uri.host == .registeredName("example.com"))
             #expect(uri.port == 8080)
-            #expect(uri.path?.description == "/path")
+            #expect(uri.path.description == "/path")
             #expect(uri.query?.description == "query=value")
             #expect(uri.fragment?.value == "section")
         }
@@ -352,7 +352,7 @@ extension `URI Tests` {
             let uri = try IETF.RFC.`3986`.URI("https://example.com/hello%2dworld")
             let normalized = uri.normalizePercentEncoding()
 
-            #expect(normalized.path?.description == "/hello-world")
+            #expect(normalized.path.description == "/hello-world")
             #expect(normalized.value == "https://example.com/hello-world")
         }
 
@@ -388,7 +388,7 @@ extension `URI Tests` {
             let uri = try IETF.RFC.`3986`.URI("https://example.com/test%2dpath?key%2dname=value")
             let normalized = uri.normalizePercentEncoding()
 
-            #expect(normalized.path?.description == "/test-path")
+            #expect(normalized.path.description == "/test-path")
             #expect(normalized.query?.description.contains("key-name") == true)
         }
     }

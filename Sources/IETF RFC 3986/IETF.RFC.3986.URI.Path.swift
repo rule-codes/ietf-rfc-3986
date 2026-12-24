@@ -108,6 +108,10 @@ extension IETF.RFC.`3986`.URI.Path {
 
 extension IETF.RFC.`3986`.URI.Path {
 
+    public static var empty: Self {
+        Self(__unchecked: (), segments: [], isAbsolute: false)
+    }
+
     public var isEmpty: Bool {
         segments.isEmpty
     }

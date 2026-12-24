@@ -13,7 +13,7 @@ import Testing
     }
 
     @Test func `a URI is read from ASCII bytes, and refused when they are no URI`() throws {
-        #expect(try IETF.RFC.`3986`.URI(ascii: "https://example.com/a".utf8.map(Byte.init(bitPattern:))).path?.segments == ["a"])
+        #expect(try IETF.RFC.`3986`.URI(ascii: "https://example.com/a".utf8.map(Byte.init(bitPattern:))).path.segments == ["a"])
         #expect(throws: IETF.RFC.`3986`.Error.invalidURI("a b")) {
             try IETF.RFC.`3986`.URI(ascii: "a b".utf8.map(Byte.init(bitPattern:)))
         }

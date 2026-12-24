@@ -28,14 +28,14 @@ extension `URI RFC Examples Tests` {
             #expect(foo.scheme?.value == "foo")
             #expect(foo.writtenHost?.text == "example.com")
             #expect(foo.port?.value == 8042)
-            #expect(foo.path?.description == "/over/there")
+            #expect(foo.path.description == "/over/there")
             #expect(foo.query?.description == "name=ferret")
             #expect(foo.fragment?.value == "nose")
 
             let urn = try IETF.RFC.`3986`.URI("urn:example:animal:ferret:nose")
             #expect(urn.scheme?.value == "urn")
             #expect(urn.authority == nil)
-            #expect(urn.path?.description == "example:animal:ferret:nose")
+            #expect(urn.path.description == "example:animal:ferret:nose")
         }
 
         @Test
@@ -109,7 +109,7 @@ extension `URI RFC Examples Tests` {
             for uri in [try IETF.RFC.`3986`.URI(text), IETF.RFC.`3986`.URI(unchecked: text)] {
                 #expect(uri.scheme?.value == "http")
                 #expect(try uri.authority == IETF.RFC.`3986`.URI.Authority("www.ics.uci.edu"))
-                #expect(uri.path?.description == "/pub/ietf/uri/")
+                #expect(uri.path.description == "/pub/ietf/uri/")
                 #expect(uri.query == nil)
                 #expect(uri.fragment?.value == "Related")
             }

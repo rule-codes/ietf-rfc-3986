@@ -10,7 +10,7 @@ extension IETF.RFC.`3986`.URI {
         let userinfo: Userinfo?
         let host: Host?
         let port: Port?
-        let path: Path?
+        let path: Path
         let query: Query?
         let fragment: Fragment?
 
@@ -27,7 +27,7 @@ extension IETF.RFC.`3986`.URI {
             self.port = Self.parsed(components.portText) { written throws(Port.Error) in
                 try Port(ascii: written.utf8.map { Byte(bitPattern: $0) })
             }
-            self.path = Self.parsed(components.pathText) { try Path($0) }
+            self.path = Self.parsed(components.pathText) { try Path($0) } ?? .empty
             self.query = Self.parsed(components.query) { try Query($0) }
             self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
         }
@@ -84,7 +84,7 @@ extension IETF.RFC.`3986`.URI.Cache {
             remaining = afterSlashes[authorityEnd...]
         }
 
-        let path = remaining.isEmpty ? nil : remaining
+        let path = remaining
 
         var userinfo: Substring?
         var host: Substring?
@@ -164,18 +164,17 @@ extension IETF.RFC.`3986`.URI.Cache {
             }
         }
 
-        if let path = components.pathText {
-            guard
-                IETF.RFC.`3986`.Grammar.isGrammarValid(
-                    path.utf8,
-                    allowedRawByte: { IETF.RFC.`3986`.Grammar.isPchar($0) || $0 == 0x2F }
-                )
-            else { return nil }
+        let path = components.pathText
+        guard
+            IETF.RFC.`3986`.Grammar.isGrammarValid(
+                path.utf8,
+                allowedRawByte: { IETF.RFC.`3986`.Grammar.isPchar($0) || $0 == 0x2F }
+            )
+        else { return nil }
 
-            if components.scheme == nil, components.hostText == nil, !path.hasPrefix("/") {
-                let firstSegment = path.prefix(while: { $0 != "/" })
-                guard !firstSegment.contains(":") else { return nil }
-            }
+        if components.scheme == nil, components.hostText == nil, !path.hasPrefix("/") {
+            let firstSegment = path.prefix(while: { $0 != "/" })
+            guard !firstSegment.contains(":") else { return nil }
         }
 
         if let query = components.query {

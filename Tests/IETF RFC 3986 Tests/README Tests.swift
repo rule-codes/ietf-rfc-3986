@@ -17,7 +17,7 @@ extension `README Tests` {
             #expect(uri.scheme?.value == "https")
             #expect(uri.host == .registeredName("example.com"))
             #expect(uri.port == 8080)
-            #expect(uri.path?.description == "/path/to/thing")
+            #expect(uri.path.description == "/path/to/thing")
             #expect(uri.query?.description == "key=value")
             #expect(uri.fragment?.value == "section")
         }

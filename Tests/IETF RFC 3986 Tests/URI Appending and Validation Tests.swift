@@ -14,7 +14,7 @@ extension `URI Appending and Validation Tests` {
             let appended = base.appendingPathComponent("../../etc/passwd?x=1#y")
 
             #expect(appended.value == "https://example.com/api/..%2F..%2Fetc%2Fpasswd%3Fx=1%23y")
-            #expect(appended.path?.description == "/api/..%2F..%2Fetc%2Fpasswd%3Fx=1%23y")
+            #expect(appended.path.description == "/api/..%2F..%2Fetc%2Fpasswd%3Fx=1%23y")
             #expect(appended.query == nil)
             #expect(appended.fragment == nil)
         }

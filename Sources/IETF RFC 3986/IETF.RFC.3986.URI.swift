@@ -106,7 +106,7 @@ extension IETF.RFC.`3986`.URI {
         port?.description ?? unheldPort.map(String.init)
     }
 
-    public var path: Path? {
+    public var path: Path {
         cache.path
     }
 
@@ -215,12 +215,11 @@ extension IETF.RFC.`3986`.URI {
         return IETF.RFC.`3986`.URI(unchecked: baseString)
     }
 
-    public var pathAndQuery: String? {
-        guard let uriPath = path else { return nil }
+    public var pathAndQuery: String {
         if let uriQuery = query {
-            return "\(uriPath.description)?\(uriQuery.description)"
+            return "\(path.description)?\(uriQuery.description)"
         }
-        return uriPath.description
+        return path.description
     }
 }
 
@@ -231,7 +230,7 @@ extension IETF.RFC.`3986`.URI {
         let normalizedScheme = scheme?.value
         let encoding = IETF.RFC.`3986`.normalizePercentEncoding
 
-        var normalizedPath = encoding(String(components.pathText ?? ""))
+        var normalizedPath = encoding(String(components.pathText))
         if normalizedScheme != nil {
             normalizedPath = IETF.RFC.`3986`.removeDotSegments(fromText: normalizedPath)
         }
@@ -278,7 +277,7 @@ extension IETF.RFC.`3986`.URI {
             unchecked: Self.text(
                 scheme: components.scheme,
                 authority: components.authority.map { encoding(String($0)) },
-                path: encoding(String(components.pathText ?? "")),
+                path: encoding(String(components.pathText)),
                 query: components.query.map { encoding(String($0)) },
                 fragment: components.fragment.map { encoding(String($0)) }
             )
@@ -304,7 +303,7 @@ extension IETF.RFC.`3986`.URI {
         guard base.scheme != nil else {
             throw IETF.RFC.`3986`.Error.invalidURI(value + ": a base URI has a scheme (RFC 3986 section 5.1)")
         }
-        let refPath = String(ref.pathText ?? "")
+        let refPath = String(ref.pathText)
 
         let scheme: Substring?
         let authority: Substring?
@@ -324,7 +323,7 @@ extension IETF.RFC.`3986`.URI {
         } else if refPath.isEmpty {
             scheme = base.scheme
             authority = base.authority
-            path = String(base.pathText ?? "")
+            path = String(base.pathText)
             query = ref.query ?? base.query
         } else if refPath.hasPrefix("/") {
             scheme = base.scheme
@@ -344,7 +343,7 @@ extension IETF.RFC.`3986`.URI {
     }
 
     private static func merge(base: Cache.ParsedComponents, reference: String) -> String {
-        let basePath = base.pathText ?? ""
+        let basePath = base.pathText
         if base.authority != nil, basePath.isEmpty {
             return "/\(reference)"
         }
@@ -358,7 +357,7 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI {
 
     public func appendingPathComponent(_ component: some StringProtocol) -> IETF.RFC.`3986`.URI {
-        var newPath = String(cache.components.pathText ?? "")
+        var newPath = String(cache.components.pathText)
         if !newPath.hasSuffix("/") { newPath += "/" }
         Self.appendEncoded(component, allowing: .pathSegment, to: &newPath)
 
@@ -381,7 +380,7 @@ extension IETF.RFC.`3986`.URI {
         }
 
         return rebuilt(
-            path: cache.components.pathText ?? "",
+            path: cache.components.pathText,
             query: Substring(newQuery),
             fragment: cache.components.fragment
         )
@@ -403,8 +402,8 @@ extension IETF.RFC.`3986`.URI {
         }
     }
 
-    public func settingPath(_ path: Path?) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
-        let newPath = path?.description ?? ""
+    public func settingPath(_ path: Path) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
+        let newPath = path.description
         if cache.components.authority != nil {
             try Self.requireRooted(newPath)
         }
@@ -413,7 +412,7 @@ extension IETF.RFC.`3986`.URI {
 
     public func settingQuery(_ query: Query?) -> IETF.RFC.`3986`.URI {
         rebuilt(
-            path: cache.components.pathText ?? "",
+            path: cache.components.pathText,
             query: (query?.description).map { Substring($0) },
             fragment: cache.components.fragment
         )
@@ -421,7 +420,7 @@ extension IETF.RFC.`3986`.URI {
 
     public func settingFragment(_ fragment: Fragment?) -> IETF.RFC.`3986`.URI {
         rebuilt(
-            path: cache.components.pathText ?? "",
+            path: cache.components.pathText,
             query: cache.components.query,
             fragment: (fragment?.value).map { Substring($0) }
         )
@@ -513,7 +512,7 @@ extension IETF.RFC.`3986`.URI: CustomDebugStringConvertible {
         if let port {
             parts.append("port: \(port)")
         }
-        if let path, !path.isEmpty {
+        if !path.isEmpty {
             parts.append("path: \(path)")
         }
         if let query {

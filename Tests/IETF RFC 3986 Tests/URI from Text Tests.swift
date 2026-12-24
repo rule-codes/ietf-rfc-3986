@@ -60,7 +60,7 @@ extension `URI from Text Tests` {
             #expect(uri.userinfo?.password == "pass")
             #expect(uri.host == .registeredName("example.com"))
             #expect(uri.port == 8080)
-            #expect(uri.path?.description == "/path")
+            #expect(uri.path.description == "/path")
             #expect(uri.query?.description == "query=value")
             #expect(uri.fragment?.value == "fragment")
         }

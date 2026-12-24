@@ -296,7 +296,7 @@
         func `parses repeated question marks into the query and fragment`() throws {
             var input = [Byte](utf8: "https://example.com/a?b?c#d?e")[...]
             let uri = try IETF.RFC.`3986`.URI.coder.parse(&input)
-            #expect(uri.path?.description == "/a")
+            #expect(uri.path.description == "/a")
             #expect(uri.query?.description == "b?c")
             #expect(uri.fragment?.value == "d?e")
             #expect(input.isEmpty)

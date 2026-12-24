@@ -21,7 +21,7 @@ extension `URI Delimiter Tests` {
             expectedQuery: String
         ) throws {
             let uri = try IETF.RFC.`3986`.URI(input)
-            #expect(uri.path?.description == expectedPath)
+            #expect(uri.path.description == expectedPath)
             #expect(uri.query?.description == expectedQuery)
             #expect(uri.fragment == nil)
             #expect(uri.value == input)
@@ -37,7 +37,7 @@ extension `URI Delimiter Tests` {
         @Test
         func `A URI with only a query keeps later question marks in it`() throws {
             let uri = try IETF.RFC.`3986`.URI("??")
-            #expect(uri.path == nil)
+            #expect(uri.path == .empty)
             #expect(uri.query?.description == "?")
         }
 
@@ -46,7 +46,7 @@ extension `URI Delimiter Tests` {
             let uri = try IETF.RFC.`3986`.URI("https://example.com/a?b?c#d?e")
             #expect(uri.scheme?.value == "https")
             #expect(uri.host == .registeredName("example.com"))
-            #expect(uri.path?.description == "/a")
+            #expect(uri.path.description == "/a")
             #expect(uri.query?.description == "b?c")
             #expect(uri.fragment?.value == "d?e")
             #expect(uri.pathAndQuery == "/a?b?c")
@@ -56,22 +56,22 @@ extension `URI Delimiter Tests` {
         func `A question mark ends the authority and starts the query`() throws {
             let uri = try IETF.RFC.`3986`.URI("https://example.com?a?b")
             #expect(uri.host == .registeredName("example.com"))
-            #expect(uri.path == nil)
+            #expect(uri.path == .empty)
             #expect(uri.query?.description == "a?b")
         }
 
         @Test(arguments: [
-            ("/a#b?c", "/a" as String?, "b?c"),
-            ("#b?c", nil as String?, "b?c"),
-            ("#?", nil as String?, "?"),
+            ("/a#b?c", "/a", "b?c"),
+            ("#b?c", "", "b?c"),
+            ("#?", "", "?"),
         ])
         func `A question mark after the first hash is in the fragment and starts no query`(
             input: String,
-            expectedPath: String?,
+            expectedPath: String,
             expectedFragment: String
         ) throws {
             let uri = try IETF.RFC.`3986`.URI(input)
-            #expect(uri.path?.description == expectedPath)
+            #expect(uri.path.description == expectedPath)
             #expect(uri.query == nil)
             #expect(uri.fragment?.value == expectedFragment)
         }
@@ -94,7 +94,7 @@ extension `URI Delimiter Tests` {
         @Test
         func `An unchecked second hash splits at the first and has no valid fragment`() {
             let uri = IETF.RFC.`3986`.URI(unchecked: "/a?b#c#d")
-            #expect(uri.path?.description == "/a")
+            #expect(uri.path.description == "/a")
             #expect(uri.query?.description == "b")
             #expect(uri.fragment == nil)
             #expect(uri.value == "/a?b#c#d")
@@ -103,7 +103,7 @@ extension `URI Delimiter Tests` {
         @Test
         func `An unchecked URI splits at the first question mark`() {
             let uri = IETF.RFC.`3986`.URI(unchecked: "/a?b?c")
-            #expect(uri.path?.description == "/a")
+            #expect(uri.path.description == "/a")
             #expect(uri.query?.description == "b?c")
         }
 

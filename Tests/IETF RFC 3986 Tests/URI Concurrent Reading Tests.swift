@@ -28,7 +28,7 @@ extension `URI Concurrent Reading Tests` {
                             scheme: uri.scheme?.value,
                             host: uri.host?.registeredNameValue,
                             port: uri.port?.value,
-                            path: uri.path?.description,
+                            path: uri.path.description,
                             query: uri.query?.description,
                             fragment: uri.fragment?.value
                         )
