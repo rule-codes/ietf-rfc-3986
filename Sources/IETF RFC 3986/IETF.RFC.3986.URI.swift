@@ -9,7 +9,7 @@ public import Byte
 
 extension IETF.RFC.`3986` {
 
-    @frozen public struct URI: Hashable {
+    @frozen public struct URI: Hashable, Sendable {
         fileprivate let cache: Cache
     }
 }
