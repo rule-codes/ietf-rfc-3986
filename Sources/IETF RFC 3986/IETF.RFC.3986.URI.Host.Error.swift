@@ -6,6 +6,8 @@ extension IETF.RFC.`3986`.URI.Host {
 
         case invalidIPv6(_ value: String, reason: String)
 
+        case invalidIPvFuture(_ value: String, reason: String)
+
         case invalidIPv4(_ value: String, reason: String)
 
         case invalidRegisteredName(_ value: String, reason: String)
@@ -19,6 +21,9 @@ extension IETF.RFC.`3986`.URI.Host.Error: CustomStringConvertible {
         switch self {
         case .invalidIPv6(let value, let reason):
             return "Invalid IPv6 address '\(value)': \(reason)"
+
+        case .invalidIPvFuture(let value, let reason):
+            return "Invalid IPvFuture address '\(value)': \(reason)"
 
         case .invalidIPv4(let value, let reason):
             return "Invalid IPv4 address '\(value)': \(reason)"

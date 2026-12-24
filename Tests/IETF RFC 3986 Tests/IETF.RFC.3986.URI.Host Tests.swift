@@ -1,6 +1,11 @@
 import Byte
 import IETF_RFC_3986
+import IETF_RFC_4291
 import Testing
+
+#if Coder
+    import ASCII
+#endif
 
 @Suite struct `IETF.RFC.3986.URI.Host Tests` {
 
@@ -26,5 +31,45 @@ import Testing
         #expect(throws: IETF.RFC.`3986`.URI.Host.Error.invalidCharacter("aé", byte: Byte(bitPattern: 0xC3), reason: "non-ASCII byte in host")) {
             try IETF.RFC.`3986`.URI.Host(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
         }
+    }
+
+    @Test(arguments: [
+        ("[v1.fe80::a+en1]", "1", "fe80::a+en1"), ("[V7A.x]", "7a", "x"), ("[vF.a-._~!$&'()*+,;=:]", "f", "a-._~!$&'()*+,;=:"),
+    ])
+    func `an IPvFuture literal holds its version and address`(text: String, version: String, address: String) throws {
+        let literal = try #require(try IETF.RFC.`3986`.URI.Host(text).ipvFuture)
+        #expect(literal.versionFlag == version)
+        #expect(literal.address == address)
+        #expect(literal.description == "v\(version).\(address)")
+    }
+
+    @Test(arguments: ["[v.a]", "[v1]", "[v1.]", "[vg.a]", "[v1.a%25b]", "[v1.a/b]", "[v1.a]b]"])
+    func `a literal outside the grammar of IPvFuture is refused`(text: String) {
+        #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) {
+            try IETF.RFC.`3986`.URI.Host(text)
+        }
+    }
+
+    @Test func `a URI with an IPvFuture literal reads and writes it in brackets`() throws {
+        let uri = try IETF.RFC.`3986`.URI("http://[v1.fe80::a+en1]:8080/")
+        let host = try #require(uri.host)
+        #expect(host.ipvFuture?.address == "fe80::a+en1")
+        #expect(host.isLoopback == false)
+        #if Coder
+            var codes: [ASCII.Code] = []
+            IETF.RFC.`3986`.URI.Host.serialize(host, into: &codes)
+            #expect(codes.map(\.byte) == [Byte](utf8: "[v1.fe80::a+en1]"))
+        #endif
+    }
+
+    @Test(arguments: ["[fe80::1%25eth0]", "[fe80::1%eth0]", "[::1%25eth0]"])
+    func `a zone identifier is refused on every address`(text: String) {
+        #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) {
+            try IETF.RFC.`3986`.URI.Host(text)
+        }
+    }
+
+    @Test func `an IPv6 case holds an address of RFC 4291`() throws {
+        #expect(try IETF.RFC.`3986`.URI.Host("[::1]") == .ipv6(.loopback))
     }
 }

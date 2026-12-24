@@ -4,7 +4,6 @@
     import Cursor
     import IETF_RFC_3986
     import Parser
-    import IETF_RFC_4007
     import IETF_RFC_4291
     import IETF_RFC_5952
     import Serializer
@@ -101,7 +100,6 @@
             var input = [Byte](utf8: "[::1]/path")[...]
             let host = try IETF.RFC.`3986`.URI.Host.coder.parse(&input)
             #expect(host.ipv6Address == IETF.RFC.`4291`.IPv6.Address.loopback)
-            #expect(host.ipv6ScopedAddress?.zone == nil)
             #expect(input.first == Byte(bitPattern: 0x2F))
         }
 
@@ -211,7 +209,6 @@
             var input = [Byte](utf8: "[::1]:443")[...]
             let authority = try IETF.RFC.`3986`.URI.Authority.coder.parse(&input)
             #expect(authority.host.ipv6Address == IETF.RFC.`4291`.IPv6.Address.loopback)
-            #expect(authority.host.ipv6ScopedAddress?.zone == nil)
             #expect(authority.port?.value == 443)
         }
 

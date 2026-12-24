@@ -1,6 +1,5 @@
 #if Coder
     public import ASCII
-    internal import IETF_RFC_4007
     import IETF_RFC_4291
     internal import IETF_RFC_791
     import IETF_RFC_5952
@@ -31,15 +30,14 @@
             case .ipv4(let address):
                 for byte in address.description.utf8 { append(ASCII.Code(byte)) }
 
-            case .ipv6(let scopedAddress):
+            case .ipv6(let address):
                 append(.leftBracket)
-                IETF.RFC.`5952`.Canonical.write(scopedAddress.address, append)
-                if let zone = scopedAddress.zone {
-                    append(.percentSign)
-                    append(.`2`)
-                    append(.`5`)
-                    for byte in zone.description.utf8 { append(ASCII.Code(byte)) }
-                }
+                IETF.RFC.`5952`.Canonical.write(address, append)
+                append(.rightBracket)
+
+            case .ipvFuture(let literal):
+                append(.leftBracket)
+                for byte in literal.description.utf8 { append(ASCII.Code(byte)) }
                 append(.rightBracket)
 
             case .registeredName(let name):

@@ -119,22 +119,6 @@
         }
 
         @Test
-        func `an IPv6 host writes its zone percent-encoded`() throws {
-            let host = try IETF.RFC.`3986`.URI.Host("[fe80::1%25eth0]")
-            var ascii: [ASCII.Code] = []
-            IETF.RFC.`3986`.URI.Host.serialize(host, into: &ascii)
-            #expect(ascii.map(\.byte) == [Byte](utf8: "[fe80::1%25eth0]"))
-            #expect(try type(of: host).coder.serialize(host) == [Byte](utf8: "[fe80::1%25eth0]"))
-        }
-
-        @Test
-        func `an IPv6 host refuses a zone the zone type cannot hold`() {
-            #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) {
-                try IETF.RFC.`3986`.URI.Host("[fe80::1%25eth%200]")
-            }
-        }
-
-        @Test
         func `a normalized URI keeps its IPv6 literal as written while its host serializes canonically`() throws {
             let normalized = try IETF.RFC.`3986`.URI("HTTP://[2001:0DB8::1]:80/a/./b").normalized()
             #expect(normalized.value == "http://[2001:0db8::1]/a/b")

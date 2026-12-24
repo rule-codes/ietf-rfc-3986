@@ -1,5 +1,4 @@
 public import Byte
-public import IETF_RFC_4007
 public import IETF_RFC_4291
 public import IETF_RFC_791
 
@@ -15,7 +14,9 @@ extension IETF.RFC.`3986`.URI {
 
         case ipv4(IETF.RFC.`791`.IPv4.Address)
 
-        case ipv6(IETF.RFC.`4007`.IPv6.Address)
+        case ipv6(IETF.RFC.`4291`.IPv6.Address)
+
+        case ipvFuture(IPvFuture)
 
         case registeredName(String)
     }
@@ -47,7 +48,13 @@ extension IETF.RFC.`3986`.URI.Host {
             guard text.utf8.last == 0x5D else {
                 throw Error.invalidIPv6(text, reason: "Missing closing bracket")
             }
-            self = .ipv6(try Self.scopedAddress(text.dropFirst().dropLast()))
+            let literal = text.dropFirst().dropLast()
+            self =
+                if literal.utf8.first == 0x76 || literal.utf8.first == 0x56 {
+                    .ipvFuture(try IPvFuture(literal: literal))
+                } else {
+                    .ipv6(try Self.address(literal))
+                }
             return
         }
 
@@ -82,45 +89,15 @@ extension IETF.RFC.`3986`.URI.Host {
         self = .registeredName(IETF.RFC.`3986`.Grammar.lowercased(text))
     }
 
-    private static func scopedAddress(_ text: Substring) throws(Error) -> IETF.RFC.`4007`.IPv6.Address {
-        let percent = text.utf8.firstIndex(of: 0x25)
-
-        let zone: IETF.RFC.`4007`.IPv6.Address.Zone?
-        if let percent {
-            var zoneText = text[text.utf8.index(after: percent)...]
-            if zoneText.utf8.starts(with: "25".utf8) { zoneText = zoneText.dropFirst(2) }
-            guard !zoneText.isEmpty else {
-                throw Error.invalidIPv6(String(text), reason: "Missing zone identifier after '%25'")
-            }
-            do throws(IETF.RFC.`4007`.IPv6.Address.Zone.Error) {
-                zone = try IETF.RFC.`4007`.IPv6.Address.Zone(Self.percentSignsDecoded(zoneText))
-            } catch {
-                throw Error.invalidIPv6(String(text), reason: "Invalid zone identifier")
-            }
-        } else {
-            zone = nil
+    private static func address(_ text: Substring) throws(Error) -> IETF.RFC.`4291`.IPv6.Address {
+        guard !text.utf8.contains(0x25) else {
+            throw Error.invalidIPv6(String(text), reason: "A URI holds no zone identifier (RFC 9844)")
         }
-
         do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
-            let address = try IETF.RFC.`4291`.IPv6.Address(
-                ascii: text[..<(percent ?? text.endIndex)].utf8.lazy.map(Byte.init(bitPattern:))
-            )
-            return IETF.RFC.`4007`.IPv6.Address(address: address, zone: zone)
+            return try IETF.RFC.`4291`.IPv6.Address(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
         } catch {
             throw Error.invalidIPv6(String(text), reason: "Invalid IPv6 address")
         }
-    }
-
-    private static func percentSignsDecoded(_ text: Substring) -> String {
-        var decoded = ""
-        var remaining = text
-        while let percent = remaining.utf8.firstIndex(of: 0x25) {
-            decoded += remaining[...percent]
-            remaining = remaining[remaining.utf8.index(after: percent)...]
-            if remaining.utf8.starts(with: "25".utf8) { remaining = remaining.dropFirst(2) }
-        }
-        decoded += remaining
-        return decoded
     }
 }
 
@@ -132,8 +109,11 @@ extension IETF.RFC.`3986`.URI.Host {
 
             return address.octets.0.bitPattern == 127
 
-        case .ipv6(let scopedAddress):
-            return scopedAddress.address.is.loopback
+        case .ipv6(let address):
+            return address.is.loopback
+
+        case .ipvFuture:
+            return false
 
         case .registeredName(let name):
             return name == "localhost"
@@ -147,16 +127,16 @@ extension IETF.RFC.`3986`.URI.Host {
         return nil
     }
 
-    public var ipv6ScopedAddress: IETF.RFC.`4007`.IPv6.Address? {
-        if case .ipv6(let scopedAddress) = self {
-            return scopedAddress
+    public var ipv6Address: IETF.RFC.`4291`.IPv6.Address? {
+        if case .ipv6(let address) = self {
+            return address
         }
         return nil
     }
 
-    public var ipv6Address: IETF.RFC.`4291`.IPv6.Address? {
-        if case .ipv6(let scopedAddress) = self {
-            return scopedAddress.address
+    public var ipvFuture: IPvFuture? {
+        if case .ipvFuture(let literal) = self {
+            return literal
         }
         return nil
     }
