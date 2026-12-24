@@ -146,6 +146,22 @@ extension `URI Tests` {
             #expect(rejected.base == nil)
         }
 
+        @Test(
+            arguments: [
+                ("http://example.com", "http://example.com/"),
+                ("http://a.example/%7Ealice", "http://a.example/~alice"),
+                ("http://a.example/b/%2E%2E/c", "http://a.example/c"),
+                ("http://EX%41MPLE.com/", "http://example.com/"),
+                ("http://ex%c3%a9.example/", "http://ex%C3%A9.example/"),
+                ("http://u%7e@a.example/#%7e%3a", "http://u~@a.example/#~%3A"),
+                ("ldap://a.example:389/dc=example", "ldap://a.example/dc=example"),
+                ("ldap:///dc=example", "ldap:///dc=example"),
+            ]
+        )
+        func `Normalize as sections 6.2.2 and 6.2.3 say`(written: String, expected: String) throws {
+            #expect(try IETF.RFC.`3986`.URI(written).normalized().value == expected)
+        }
+
         @Test
         func `Remove default HTTP port`() throws {
             let string = "http://example.com:80/path"

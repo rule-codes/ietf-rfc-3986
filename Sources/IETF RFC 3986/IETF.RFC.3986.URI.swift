@@ -192,52 +192,50 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI {
 
     public func normalized() -> IETF.RFC.`3986`.URI {
-
+        let components = cache.components
         let normalizedScheme = scheme?.value.lowercased()
-        let normalizedHost = validatedHostText?.lowercased()
-        var normalizedPort = port
-        var normalizedPath = path?.description
-        var normalizedQuery = query?.description
-        let normalizedFragment = fragment?.value
+        let encoding = IETF.RFC.`3986`.normalizePercentEncoding
 
-        if let scheme = normalizedScheme, let port = normalizedPort {
-            let isDefaultPort =
-                (scheme == "http" && port == 80) || (scheme == "https" && port == 443)
-                || (scheme == "ftp" && port == 21)
-            if isDefaultPort {
-                normalizedPort = nil
+        var normalizedPath = encoding(String(components.path ?? ""))
+        normalizedPath = IETF.RFC.`3986`.removeDotSegments(fromText: normalizedPath)
+
+        var authority: String?
+        if components.authority != nil {
+            var text = ""
+            if let userinfo = components.userinfo {
+                text += encoding(String(userinfo))
+                text += "@"
+            }
+            text += encoding(encoding(String(components.host ?? "")).lowercased())
+            if let port, !Self.isDefault(port: port, for: normalizedScheme) {
+                text += ":"
+                text += port.description
+            }
+            authority = text
+            if normalizedPath.isEmpty, ["http", "https", "ftp"].contains(normalizedScheme) {
+                normalizedPath = "/"
             }
         }
 
-        if let pathString = normalizedPath, !pathString.isEmpty {
-            normalizedPath = IETF.RFC.`3986`.removeDotSegments(fromText: pathString)
-        }
+        return IETF.RFC.`3986`.URI(
+            unchecked: Self.text(
+                scheme: normalizedScheme,
+                authority: authority,
+                path: normalizedPath,
+                query: components.query.map { encoding(String($0)) },
+                fragment: components.fragment.map { encoding(String($0)) }
+            )
+        )
+    }
 
-        if let pathString = normalizedPath {
-            normalizedPath = IETF.RFC.`3986`.normalizePercentEncoding(pathString)
+    private static func isDefault(port: Port, for scheme: String?) -> Bool {
+        switch scheme {
+        case "http": port == 80
+        case "https": port == 443
+        case "ftp": port == 21
+        case "ldap": port == 389
+        default: false
         }
-        if let queryString = normalizedQuery {
-            normalizedQuery = IETF.RFC.`3986`.normalizePercentEncoding(queryString)
-        }
-
-        var result = ""
-        if let scheme = normalizedScheme {
-            result += "\(scheme):"
-        }
-        if let host = normalizedHost {
-            result += "//\(authorityText(host: host, port: normalizedPort))"
-        }
-        if let path = normalizedPath {
-            result += path
-        }
-        if let query = normalizedQuery {
-            result += "?\(query)"
-        }
-        if let fragment = normalizedFragment {
-            result += "#\(fragment)"
-        }
-
-        return IETF.RFC.`3986`.URI(unchecked: result)
     }
 
     public func normalizePercentEncoding() -> IETF.RFC.`3986`.URI {
