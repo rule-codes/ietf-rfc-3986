@@ -102,10 +102,10 @@ extension IETF.RFC.`3986`.URI.Query {
         }
     }
 
-    private static func text(of parameters: [(key: String, value: String?)]) -> String {
+    private static func text(of parameters: [(key: String, value: String?)], spare: Int = 0) -> String {
         var text = ""
         text.reserveCapacity(
-            parameters.reduce(0) { $0 + $1.key.utf8.count + ($1.value.map { $0.utf8.count + 1 } ?? 0) + 1 }
+            parameters.reduce(spare) { $0 + $1.key.utf8.count + ($1.value.map { $0.utf8.count + 1 } ?? 0) + 1 }
         )
         for (index, parameter) in parameters.enumerated() {
             if index > 0 { text += "&" }
@@ -164,9 +164,15 @@ extension IETF.RFC.`3986`.URI.Query {
         key: some StringProtocol,
         value: (some StringProtocol)?
     ) throws(Error) -> IETF.RFC.`3986`.URI.Query {
-        var newParameters = parameters
-        newParameters.append((String(key), value.map { String($0) }))
-        return try IETF.RFC.`3986`.URI.Query(newParameters)
+        let spare = key.utf8.count + (value.map { $0.utf8.count + 1 } ?? 0) + 1
+        var text = Self.text(of: parameters, spare: spare)
+        if !parameters.isEmpty { text += "&" }
+        text += key
+        if let value {
+            text += "="
+            text += value
+        }
+        return try IETF.RFC.`3986`.URI.Query(text)
     }
 
     public func removing(key: some StringProtocol) -> IETF.RFC.`3986`.URI.Query {

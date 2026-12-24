@@ -5,10 +5,10 @@ extension IETF.RFC.`3986`.URI {
         public let uri: IETF.RFC.`3986`.URI
 
         public init(_ uri: IETF.RFC.`3986`.URI) throws(IETF.RFC.`3986`.Error) {
-            guard uri.scheme != nil else { throw .invalidURI("\(uri.value): an absolute URI has a scheme") }
-            guard uri.fragment == nil else { throw .invalidURI("\(uri.value): an absolute URI has no fragment") }
+            guard uri.scheme != nil else { throw .invalidURI(uri.value + ": an absolute URI has a scheme") }
+            guard uri.fragment == nil else { throw .invalidURI(uri.value + ": an absolute URI has no fragment") }
             guard uri.host != nil || uri.path?.isEmpty == false else {
-                throw .invalidURI("\(uri.value): an absolute URI has something after its scheme")
+                throw .invalidURI(uri.value + ": an absolute URI has something after its scheme")
             }
             self.uri = uri
         }

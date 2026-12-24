@@ -385,5 +385,105 @@
                 Benchmark.consume(buffer.count)
             }
         }
+
+        @Test
+        func `IETF.RFC.3986.URI.init(_:) parses the text into its cache`() {
+            // CEILING: the URI keeps a cache object and the array of its path segments.
+            Self.record("IETF.RFC.`3986`.URI.init(_:)", expected: 2) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try URI("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.Absolute.init(_: some StringProtocol) refuses a relative text`() {
+            // CEILING: parsing builds the URI's cache and segments, and the error keeps its message.
+            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_: some StringProtocol)", expected: 3) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try URI.Absolute("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.Path.init(_:) keeps its segments`() {
+            // CEILING: the path keeps the array of its segments.
+            Self.record("IETF.RFC.`3986`.URI.Path.init(_:)", expected: 1) {
+                do throws(URI.Path.Error) {
+                    Benchmark.consume(try URI.Path("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.Path.appending(_:) keeps its segments`() {
+            // CEILING: the path keeps the array of its segments.
+            Self.record("IETF.RFC.`3986`.URI.Path.appending(_:)", expected: 1) {
+                do throws(URI.Path.Error) {
+                    Benchmark.consume(try Self.path.appending("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.Query.init(_: some StringProtocol) keeps its parameters`() {
+            // CEILING: the query keeps the array of its parameters.
+            Self.record("IETF.RFC.`3986`.URI.Query.init(_: some StringProtocol)", expected: 1) {
+                do throws(URI.Query.Error) {
+                    Benchmark.consume(try URI.Query("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.Query.appending(key:value:) keeps its parameters`() {
+            // CEILING: the query keeps the array of its parameters.
+            Self.record("IETF.RFC.`3986`.URI.Query.appending(key:value:)", expected: 1) {
+                do throws(URI.Query.Error) {
+                    Benchmark.consume(try Self.query.appending(key: "a", value: "a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.resolve(_: some StringProtocol) builds the resolved URI`() {
+            // CEILING: the URI keeps its text, a cache object and the array of its path segments.
+            Self.record("IETF.RFC.`3986`.URI.resolve(_: some StringProtocol)", expected: 3) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try Self.absolute.resolve("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.appendingPathComponent(_:) builds a new URI`() {
+            // CEILING: the URI keeps its text, a cache object and the array of its path segments.
+            Self.record("IETF.RFC.`3986`.URI.appendingPathComponent(_:)", expected: 3) {
+                Benchmark.consume(Self.absolute.appendingPathComponent("a"))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.appendingQueryItem(name:value:) builds a new URI`() {
+            // CEILING: the URI keeps its text, a cache object and the arrays of its path segments and query parameters.
+            Self.record("IETF.RFC.`3986`.URI.appendingQueryItem(name:value:)", expected: 4) {
+                Benchmark.consume(Self.absolute.appendingQueryItem(name: "a", value: "a"))
+            }
+        }
     }
 #endif

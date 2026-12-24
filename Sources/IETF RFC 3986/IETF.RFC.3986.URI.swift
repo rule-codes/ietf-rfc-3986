@@ -338,81 +338,61 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI {
 
     public func appendingPathComponent(_ component: some StringProtocol) -> IETF.RFC.`3986`.URI {
-        var result = ""
+        var newPath = path?.description ?? ""
+        if !newPath.hasSuffix("/") { newPath += "/" }
+        Self.appendEncoded(component, allowing: .pathSegment, to: &newPath)
 
-        if let uriScheme = scheme {
-            result += "\(uriScheme.value):"
-        }
-
-        if let uriHost = validatedHostText {
-            result += "//\(authorityText(host: uriHost, port: port))"
-        }
-
-        let encodedComponent = String(
-            decoding: IETF.RFC.`3986`.percentEncode(Array(component.utf8), allowing: .pathSegment),
-            as: UTF8.self
+        return IETF.RFC.`3986`.URI(
+            unchecked: Self.text(
+                scheme: scheme?.value,
+                authority: validatedHostText.map { authorityText(host: $0, port: port) },
+                path: newPath,
+                query: query?.description,
+                fragment: fragment?.value
+            )
         )
-
-        let currentPath = path?.description ?? ""
-        let separator = currentPath.hasSuffix("/") ? "" : "/"
-        result += currentPath + separator + encodedComponent
-
-        if let uriQuery = query {
-            result += "?\(uriQuery.description)"
-        }
-        if let uriFragment = fragment {
-            result += "#\(uriFragment.value)"
-        }
-
-        return IETF.RFC.`3986`.URI(unchecked: result)
     }
 
     public func appendingQueryItem(
         name: some StringProtocol,
         value: (some StringProtocol)?
     ) -> IETF.RFC.`3986`.URI {
-        var result = ""
-
-        if let uriScheme = scheme {
-            result += "\(uriScheme.value):"
-        }
-
-        if let uriHost = validatedHostText {
-            result += "//\(authorityText(host: uriHost, port: port))"
-        }
-
-        if let uriPath = path {
-            result += uriPath.description
-        }
-
-        let encodedName = String(
-            decoding: IETF.RFC.`3986`.percentEncode(Array(name.utf8), allowing: .queryComponent),
-            as: UTF8.self
-        )
-        let encodedValue = value.map {
-            String(
-                decoding: IETF.RFC.`3986`.percentEncode(Array($0.utf8), allowing: .queryComponent),
-                as: UTF8.self
-            )
-        }
-
+        var newQuery = ""
         if let currentQuery = query?.description {
-            result += "?\(currentQuery)&\(encodedName)"
-            if let value = encodedValue {
-                result += "=\(value)"
-            }
-        } else {
-            result += "?\(encodedName)"
-            if let value = encodedValue {
-                result += "=\(value)"
-            }
+            newQuery += currentQuery
+            newQuery += "&"
+        }
+        Self.appendEncoded(name, allowing: .queryComponent, to: &newQuery)
+        if let value {
+            newQuery += "="
+            Self.appendEncoded(value, allowing: .queryComponent, to: &newQuery)
         }
 
-        if let uriFragment = fragment {
-            result += "#\(uriFragment.value)"
-        }
+        return IETF.RFC.`3986`.URI(
+            unchecked: Self.text(
+                scheme: scheme?.value,
+                authority: validatedHostText.map { authorityText(host: $0, port: port) },
+                path: path?.description ?? "",
+                query: newQuery,
+                fragment: fragment?.value
+            )
+        )
+    }
 
-        return IETF.RFC.`3986`.URI(unchecked: result)
+    private static func appendEncoded(
+        _ component: some StringProtocol,
+        allowing allowed: IETF.RFC.`3986`.ByteSet,
+        to text: inout String
+    ) {
+        for byte in component.utf8 {
+            if allowed.contains(byte) {
+                text.unicodeScalars.append(Unicode.Scalar(byte))
+            } else {
+                text += "%"
+                text.unicodeScalars.append(Unicode.Scalar(IETF.RFC.`3986`.hexDigit(byte >> 4)))
+                text.unicodeScalars.append(Unicode.Scalar(IETF.RFC.`3986`.hexDigit(byte & 0x0F)))
+            }
+        }
     }
 
     public func settingPath(_ path: Path?) -> IETF.RFC.`3986`.URI {
