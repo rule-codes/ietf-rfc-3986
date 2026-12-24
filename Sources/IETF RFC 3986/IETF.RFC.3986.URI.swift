@@ -65,6 +65,15 @@ extension IETF.RFC.`3986`.URI {
         cache.scheme
     }
 
+    public var authority: Authority? {
+        guard let written = cache.components.authority else { return nil }
+        do throws(Authority.Error) {
+            return try Authority(written)
+        } catch {
+            return nil
+        }
+    }
+
     public var userinfo: Userinfo? {
         cache.userinfo
     }
@@ -88,6 +97,13 @@ extension IETF.RFC.`3986`.URI {
     public var unheldPort: Substring? {
         guard cache.port == nil, let written = cache.components.port, !written.isEmpty else { return nil }
         return written
+    }
+
+    public var displayText: String {
+        guard let written = cache.components.userinfo, let colon = written.firstIndex(of: ":") else { return value }
+        var text = value
+        text.removeSubrange(value.index(after: colon)..<written.endIndex)
+        return text
     }
 
     fileprivate var portText: String? {
@@ -145,6 +161,30 @@ extension IETF.RFC.`3986`.URI {
             text += fragment
         }
         return text
+    }
+}
+
+extension IETF.RFC.`3986`.URI {
+
+    public static func references(in text: some StringProtocol) -> [IETF.RFC.`3986`.URI] {
+        var found: [IETF.RFC.`3986`.URI] = []
+        var rest = Substring(text)
+        while let opening = rest.firstIndex(where: { $0 == "<" || $0 == "\"" }) {
+            let closer: Character = rest[opening] == "<" ? ">" : "\""
+            let start = rest.index(after: opening)
+            rest = rest[start...]
+            guard let closing = rest.firstIndex(of: closer) else { continue }
+            let inside = rest[..<closing]
+            guard !inside.contains(where: { $0 == "<" || $0 == "\"" }) else { continue }
+            rest = rest[rest.index(after: closing)...]
+            var written = inside.filter { !$0.isWhitespace }[...]
+            if written.hasPrefix("URL:") {
+                written = written.dropFirst(4)
+            }
+            guard !written.isEmpty, let components = Cache._parseAndValidate(String(written)) else { continue }
+            found.append(IETF.RFC.`3986`.URI(cache: Cache(value: String(written), components: components)))
+        }
+        return found
     }
 }
 
@@ -255,6 +295,10 @@ extension IETF.RFC.`3986`.URI {
 
     public func resolve(_ reference: some StringProtocol) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
         try resolve(Cache.validated(String(reference)))
+    }
+
+    public func isSameDocumentReference(_ reference: IETF.RFC.`3986`.URI) throws(IETF.RFC.`3986`.Error) -> Bool {
+        try resolve(reference).settingFragment(nil) == settingFragment(nil)
     }
 
     private func resolve(

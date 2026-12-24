@@ -108,3 +108,32 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3986.URI.Userinfo.Error` (enum)
 - `IETF.RFC.3986.URI.Userinfo.RawValue` (typealias)
 - `IETF.RFC.3986.URIRepresentable` (protocol)
+
+## Left out
+
+What RFC 3986 says that this package does not do, with the reason.
+
+Belongs to another package:
+
+- The syntax and length of DNS names (3.2.2): `rule-codes/ietf-rfc-1123`.
+- Internationalized domain names (3.2.2): `rule-codes/ietf-rfc-5890`.
+- Letter case in a `mailto` address (6.2.3): `rule-codes/ietf-rfc-6068`.
+- The default host of a scheme, such as `file` (3.2.2, 6.2.3): the package of that scheme. RFC 8089 has none yet.
+- Where a base URI comes from (5.1.1 to 5.1.4): the package of the document format or protocol, or the application.
+
+Obsolete:
+
+- The non-strict reading of `http:g` (5.2.2, 5.4.2): kept by the RFC for old software only, and it says to avoid it.
+- The rule names of RFC 2396 (D.2).
+- Zone identifiers in URIs (RFC 6874): obsolete since RFC 9844.
+
+Advice that code here cannot carry out:
+
+- What a resource is, transcription, URL and URN (1.1, 1.2).
+- Registration of schemes and what their specifications must say (3.1, 4.3).
+- Guessing the scheme of `www.example.com` (4.5): the RFC says there is no standard way.
+- Learning equivalence from redirects (6.2.4).
+- Which ports, `%00` and file names an application refuses (7.1 to 7.3).
+- Storing no secrets in URIs, and showing userinfo in another colour (3.2.1, 7.5, 7.6). `displayText` leaves out the password.
+- Whether a hyphen before a line break belongs to a URI in running text (Appendix C): the RFC says it may or may not; `references(in:)` keeps it.
+- Rules for authors of specifications (RFC 8820).
