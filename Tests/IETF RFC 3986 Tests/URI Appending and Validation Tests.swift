@@ -91,7 +91,7 @@ extension `URI Appending and Validation Tests` {
             let uri = try IETF.RFC.`3986`.URI("https://user@example.com:8443/old?a=1#top")
             let path = try IETF.RFC.`3986`.URI.Path("/new/items")
             let query = try IETF.RFC.`3986`.URI.Query("q=law&page=1")
-            #expect(uri.settingPath(path).settingQuery(query).value == "https://user@example.com:8443/new/items?q=law&page=1#top")
+            #expect(try uri.settingPath(path).settingQuery(query).value == "https://user@example.com:8443/new/items?q=law&page=1#top")
             #expect(uri.settingQuery(nil).value == "https://user@example.com:8443/old#top")
         }
 

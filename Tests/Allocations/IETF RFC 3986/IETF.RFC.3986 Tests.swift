@@ -19,7 +19,7 @@
 
         static let query: URI.Query = [("a", "a")]
 
-        static let absolute = URI(scheme: .http, authority: URI.Authority(host: host), path: path)
+        static let absolute = URI(unchecked: "http://0.0.0.0/a")
 
         static func utf8(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPattern:)) }
 
@@ -172,7 +172,11 @@
         func `IETF.RFC.3986.URI.init(scheme:authority:path:query:fragment:) builds the URI`() {
             // CEILING: the URI keeps its text of 16 bytes, a cache object and the array of its path segments.
             Self.record("IETF.RFC.`3986`.URI.init(scheme:authority:path:query:fragment:)", expected: 3) {
-                Benchmark.consume(URI(scheme: .http, authority: URI.Authority(host: Self.host), path: Self.path))
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try URI(scheme: .http, authority: URI.Authority(host: Self.host), path: Self.path))
+                } catch {
+                    Issue.record(error)
+                }
             }
         }
 

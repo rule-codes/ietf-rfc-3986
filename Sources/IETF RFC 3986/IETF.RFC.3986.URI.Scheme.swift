@@ -126,6 +126,7 @@ extension IETF.RFC.`3986`.URI.Scheme {
         case "ftps": return .ftps
         case "ws": return .http
         case "wss": return .https
+        case "ldap": return .ldap
         default: return nil
         }
     }

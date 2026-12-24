@@ -38,7 +38,7 @@ import Testing
         @Test func `a URI is made of its components`() throws {
             let authority = try IETF.RFC.`3986`.URI.Authority("user@example.com:8443")
             let path = try IETF.RFC.`3986`.URI.Path("/a/b")
-            #expect(IETF.RFC.`3986`.URI(scheme: .https, authority: authority, path: path).value == "https://user@example.com:8443/a/b")
+            #expect(try IETF.RFC.`3986`.URI(scheme: .https, authority: authority, path: path).value == "https://user@example.com:8443/a/b")
             #expect(
                 try IETF.RFC.`3986`.URI(
                     scheme: .https,

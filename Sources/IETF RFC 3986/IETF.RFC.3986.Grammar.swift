@@ -99,6 +99,23 @@ extension IETF.RFC.`3986`.Grammar {
     static func lowercased(_ text: String) -> String {
         text.utf8.contains { (0x41...0x5A).contains($0) } ? text.lowercased() : text
     }
+
+    static func lowercasedHost(_ text: String) -> String {
+        guard text.utf8.contains(0x25) else { return lowercased(text) }
+        var result: [UInt8] = []
+        result.reserveCapacity(text.utf8.count)
+        var hexDigits = 0
+        for unit in text.utf8 {
+            if hexDigits > 0 {
+                hexDigits -= 1
+                result.append((0x61...0x66).contains(unit) ? unit - 0x20 : unit)
+            } else {
+                if unit == 0x25 { hexDigits = 2 }
+                result.append((0x41...0x5A).contains(unit) ? unit + 0x20 : unit)
+            }
+        }
+        return String(decoding: result, as: UTF8.self)
+    }
 }
 
 extension IETF.RFC.`3986`.Grammar {

@@ -86,7 +86,7 @@ extension IETF.RFC.`3986`.URI.Host {
             )
         }
 
-        self = .registeredName(IETF.RFC.`3986`.Grammar.lowercased(text))
+        self = .registeredName(IETF.RFC.`3986`.Grammar.lowercasedHost(text))
     }
 
     private static func address(_ text: Substring) throws(Error) -> IETF.RFC.`4291`.IPv6.Address {

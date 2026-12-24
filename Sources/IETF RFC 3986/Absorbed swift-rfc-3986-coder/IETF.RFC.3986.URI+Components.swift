@@ -9,7 +9,8 @@
             path: IETF.RFC.`3986`.URI.Path,
             query: IETF.RFC.`3986`.URI.Query? = nil,
             fragment: IETF.RFC.`3986`.URI.Fragment? = nil
-        ) {
+        ) throws(IETF.RFC.`3986`.Error) {
+            try Self.requireRooted(path.description)
             self.init(
                 unchecked: Self.text(
                     scheme: scheme.value,

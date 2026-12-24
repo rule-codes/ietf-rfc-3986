@@ -111,22 +111,6 @@ extension IETF.RFC.`3986`.URI {
         return cache.components.host
     }
 
-    // swift-linter:disable:next raw concept
-    // REASON: this assembles the text of a URI; the host here is the host text as it is written into that text.
-    fileprivate func authorityText(host: some StringProtocol, port: String?) -> String {
-        var text = ""
-        if let userinfo {
-            text += userinfo.description
-            text += "@"
-        }
-        text += host
-        if let port {
-            text += ":"
-            text += port
-        }
-        return text
-    }
-
     static func text(
         scheme: (some StringProtocol)?,
         authority: (some StringProtocol)?,
@@ -146,6 +130,10 @@ extension IETF.RFC.`3986`.URI {
         if let authority {
             text += "//"
             text += authority
+        } else if path.hasPrefix("//") {
+            text += "/."
+        } else if scheme == nil, path.prefix(while: { $0 != "/" }).contains(":") {
+            text += "./"
         }
         text += path
         if let query {
@@ -204,11 +192,13 @@ extension IETF.RFC.`3986`.URI {
 
     public func normalized() -> IETF.RFC.`3986`.URI {
         let components = cache.components
-        let normalizedScheme = scheme?.value.lowercased()
+        let normalizedScheme = scheme?.value
         let encoding = IETF.RFC.`3986`.normalizePercentEncoding
 
         var normalizedPath = encoding(String(components.path ?? ""))
-        normalizedPath = IETF.RFC.`3986`.removeDotSegments(fromText: normalizedPath)
+        if normalizedScheme != nil {
+            normalizedPath = IETF.RFC.`3986`.removeDotSegments(fromText: normalizedPath)
+        }
 
         var authority: String?
         if components.authority != nil {
@@ -217,9 +207,9 @@ extension IETF.RFC.`3986`.URI {
                 text += encoding(String(userinfo))
                 text += "@"
             }
-            text += encoding(encoding(String(components.host ?? "")).lowercased())
+            text += IETF.RFC.`3986`.Grammar.lowercasedHost(encoding(String(components.host ?? "")))
             if let port {
-                if !Self.isDefault(port: port, for: normalizedScheme) {
+                if port != scheme?.defaultPort {
                     text += ":"
                     text += port.description
                 }
@@ -228,7 +218,7 @@ extension IETF.RFC.`3986`.URI {
                 text += unheldPort
             }
             authority = text
-            if normalizedPath.isEmpty, ["http", "https", "ftp"].contains(normalizedScheme) {
+            if normalizedPath.isEmpty, normalizedScheme != nil {
                 normalizedPath = "/"
             }
         }
@@ -244,48 +234,19 @@ extension IETF.RFC.`3986`.URI {
         )
     }
 
-    private static func isDefault(port: Port, for scheme: String?) -> Bool {
-        switch scheme {
-        case "http": port == 80
-        case "https": port == 443
-        case "ftp": port == 21
-        case "ldap": port == 389
-        default: false
-        }
-    }
-
     public func normalizePercentEncoding() -> IETF.RFC.`3986`.URI {
-        var normalizedPath = path?.description
-        var normalizedQuery = query?.description
+        let components = cache.components
+        let encoding = IETF.RFC.`3986`.normalizePercentEncoding
 
-        if let pathString = normalizedPath {
-            normalizedPath = IETF.RFC.`3986`.normalizePercentEncoding(pathString)
-        }
-
-        if let queryString = normalizedQuery {
-            normalizedQuery = IETF.RFC.`3986`.normalizePercentEncoding(queryString)
-        }
-
-        var result = ""
-        if let scheme = scheme?.value {
-            result += "\(scheme):"
-        }
-
-        if let host = validatedHostText {
-            result += "//\(authorityText(host: host, port: portText))"
-        }
-
-        if let path = normalizedPath {
-            result += path
-        }
-        if let query = normalizedQuery {
-            result += "?\(query)"
-        }
-        if let fragment = fragment?.value {
-            result += "#\(fragment)"
-        }
-
-        return IETF.RFC.`3986`.URI(unchecked: result)
+        return IETF.RFC.`3986`.URI(
+            unchecked: Self.text(
+                scheme: components.scheme,
+                authority: components.authority.map { encoding(String($0)) },
+                path: encoding(String(components.path ?? "")),
+                query: components.query.map { encoding(String($0)) },
+                fragment: components.fragment.map { encoding(String($0)) }
+            )
+        )
     }
 
     public func resolve(_ reference: IETF.RFC.`3986`.URI) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
@@ -296,8 +257,13 @@ extension IETF.RFC.`3986`.URI {
         try resolve(Cache.validated(String(reference)))
     }
 
-    private func resolve(_ ref: Cache.ParsedComponents) -> IETF.RFC.`3986`.URI {
+    private func resolve(
+        _ ref: Cache.ParsedComponents
+    ) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
         let base = cache.components
+        guard base.scheme != nil else {
+            throw IETF.RFC.`3986`.Error.invalidURI(value + ": a base URI has a scheme (RFC 3986 section 5.1)")
+        }
         let refPath = String(ref.path ?? "")
 
         let scheme: Substring?
@@ -352,19 +318,11 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI {
 
     public func appendingPathComponent(_ component: some StringProtocol) -> IETF.RFC.`3986`.URI {
-        var newPath = path?.description ?? ""
+        var newPath = String(cache.components.path ?? "")
         if !newPath.hasSuffix("/") { newPath += "/" }
         Self.appendEncoded(component, allowing: .pathSegment, to: &newPath)
 
-        return IETF.RFC.`3986`.URI(
-            unchecked: Self.text(
-                scheme: scheme?.value,
-                authority: validatedHostText.map { authorityText(host: $0, port: portText) },
-                path: newPath,
-                query: query?.description,
-                fragment: fragment?.value
-            )
-        )
+        return rebuilt(path: newPath, query: cache.components.query, fragment: cache.components.fragment)
     }
 
     public func appendingQueryItem(
@@ -372,7 +330,7 @@ extension IETF.RFC.`3986`.URI {
         value: (some StringProtocol)?
     ) -> IETF.RFC.`3986`.URI {
         var newQuery = ""
-        if let currentQuery = query?.description {
+        if let currentQuery = cache.components.query {
             newQuery += currentQuery
             newQuery += "&"
         }
@@ -382,14 +340,10 @@ extension IETF.RFC.`3986`.URI {
             Self.appendEncoded(value, allowing: .queryComponent, to: &newQuery)
         }
 
-        return IETF.RFC.`3986`.URI(
-            unchecked: Self.text(
-                scheme: scheme?.value,
-                authority: validatedHostText.map { authorityText(host: $0, port: portText) },
-                path: path?.description ?? "",
-                query: newQuery,
-                fragment: fragment?.value
-            )
+        return rebuilt(
+            path: cache.components.path ?? "",
+            query: Substring(newQuery),
+            fragment: cache.components.fragment
         )
     }
 
@@ -409,28 +363,52 @@ extension IETF.RFC.`3986`.URI {
         }
     }
 
-    public func settingPath(_ path: Path?) -> IETF.RFC.`3986`.URI {
-        rebuilt(path: path, query: query, fragment: fragment)
+    public func settingPath(_ path: Path?) throws(IETF.RFC.`3986`.Error) -> IETF.RFC.`3986`.URI {
+        let newPath = path?.description ?? ""
+        if cache.components.authority != nil {
+            try Self.requireRooted(newPath)
+        }
+        return rebuilt(path: newPath, query: cache.components.query, fragment: cache.components.fragment)
     }
 
     public func settingQuery(_ query: Query?) -> IETF.RFC.`3986`.URI {
-        rebuilt(path: path, query: query, fragment: fragment)
-    }
-
-    private func rebuilt(path: Path?, query: Query?, fragment: Fragment?) -> IETF.RFC.`3986`.URI {
-        IETF.RFC.`3986`.URI(
-            unchecked: Self.text(
-                scheme: scheme?.value,
-                authority: validatedHostText.map { authorityText(host: $0, port: portText) },
-                path: path?.description ?? "",
-                query: query?.description,
-                fragment: fragment?.value
-            )
+        rebuilt(
+            path: cache.components.path ?? "",
+            query: (query?.description).map { Substring($0) },
+            fragment: cache.components.fragment
         )
     }
 
     public func settingFragment(_ fragment: Fragment?) -> IETF.RFC.`3986`.URI {
-        rebuilt(path: path, query: query, fragment: fragment)
+        rebuilt(
+            path: cache.components.path ?? "",
+            query: cache.components.query,
+            fragment: (fragment?.value).map { Substring($0) }
+        )
+    }
+
+    private func rebuilt(
+        path: some StringProtocol,
+        query: Substring?,
+        fragment: Substring?
+    ) -> IETF.RFC.`3986`.URI {
+        IETF.RFC.`3986`.URI(
+            unchecked: Self.text(
+                scheme: scheme?.value,
+                authority: cache.components.authority,
+                path: path,
+                query: query,
+                fragment: fragment
+            )
+        )
+    }
+
+    static func requireRooted(_ path: some StringProtocol) throws(IETF.RFC.`3986`.Error) {
+        guard path.isEmpty || path.hasPrefix("/") else {
+            throw IETF.RFC.`3986`.Error.invalidComponent(
+                "path '\(path)': with an authority a path is empty or begins with '/' (RFC 3986 section 3.3)"
+            )
+        }
     }
 }
 
