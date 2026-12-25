@@ -173,7 +173,7 @@ extension IETF.RFC.`3986`.URI {
             let inside = rest[..<closing]
             guard !inside.contains(where: { $0 == "<" || $0 == "\"" }) else { continue }
             rest = rest[rest.index(after: closing)...]
-            var written = inside.filter { !$0.isWhitespace }[...]
+            var written = Substring(inside.filter { !$0.isWhitespace })
             if written.hasPrefix("URL:") {
                 written = written.dropFirst(4)
             }

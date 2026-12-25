@@ -1,5 +1,6 @@
 #if Coder
     import ASCII
+    import Byte
     import IETF_RFC_3986
     import Testing
 
@@ -18,6 +19,18 @@
             @Test
             func `a registered name serializes as written`() throws {
                 #expect(text(try IETF.RFC.`3986`.URI.Host("example.com")) == "example.com")
+            }
+
+            @Test
+            func `a registered name outside ASCII is written percent-encoded`() {
+                #expect(text(.registeredName("caf\u{E9}.example")) == "caf%C3%A9.example")
+            }
+
+            @Test
+            func `a registered name outside ASCII is written into bytes percent-encoded`() {
+                var bytes: [Byte] = []
+                IETF.RFC.`3986`.URI.Host.serialize(.registeredName("\u{E9}"), into: &bytes)
+                #expect(bytes == "%C3%A9".utf8.map(Byte.init(bitPattern:)))
             }
 
             @Test

@@ -22,6 +22,10 @@ import Testing
         }
     }
 
+    @Test func `a segment outside ASCII is refused`() {
+        #expect(throws: IETF.RFC.`3986`.URI.Path.Error.self) { try IETF.RFC.`3986`.URI.Path(segments: ["\u{E9}"]) }
+    }
+
     @Test func `path text holds pchar, the separator and full percent-encodings only`() throws {
         for text in ["fred@example.com", "/a/b;v=1.1/c,d", "/%7Bx%7D", ""] {
             #expect(try IETF.RFC.`3986`.URI.Path(text).description == text)

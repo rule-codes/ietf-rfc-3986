@@ -1,6 +1,6 @@
 extension IETF.RFC.`3986`.URI.Host {
 
-    @frozen public struct IPvFuture: Hashable, Sendable {
+    @frozen public struct IPvFuture: Hashable {
 
         public let versionFlag: String
 

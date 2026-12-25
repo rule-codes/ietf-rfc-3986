@@ -41,7 +41,13 @@
                 append(.rightBracket)
 
             case .registeredName(let name):
-                for byte in name.utf8 { append(ASCII.Code(byte)) }
+                for byte in name.utf8 {
+                    guard byte >= 0x80 else {
+                        append(ASCII.Code(byte))
+                        continue
+                    }
+                    for encoded in IETF.RFC.`3986`.percentEncode(CollectionOfOne(byte)) { append(ASCII.Code(encoded)) }
+                }
             }
         }
     }
