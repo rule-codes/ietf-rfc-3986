@@ -112,6 +112,7 @@ let package = Package(
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "IETF RFC 4291", package: "ietf-rfc-4291"),

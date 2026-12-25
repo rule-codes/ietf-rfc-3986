@@ -4,6 +4,7 @@ public import IETF_RFC_791
 
 #if Coder
     public import ASCII
+    public import ASCII_Grammar
     public import Binary
     import IETF_RFC_5952
 #endif

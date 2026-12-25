@@ -3,7 +3,7 @@
     import IETF_RFC_4291
     internal import IETF_RFC_791
     import IETF_RFC_5952
-    import Serializer
+    public import Serializer
 
     extension IETF.RFC.`3986`.URI.Host {
 

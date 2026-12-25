@@ -2,6 +2,7 @@ public import Byte
 
 #if Coder
     public import ASCII
+    public import ASCII_Grammar
     public import Binary
 #else
     import ASCII
