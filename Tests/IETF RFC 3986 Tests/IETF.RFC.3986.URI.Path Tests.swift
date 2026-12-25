@@ -71,4 +71,22 @@ import Testing
             try IETF.RFC.`3986`.URI.Path(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
         }
     }
+
+    @Test(arguments: [
+        ("", ""), ("/", "/"), ("/a/b", "/a/b"), ("/a//b/", "/a//b/"), ("/.a/b../...", "/.a/b../..."),
+        ("/a/b/c/./../../g", "/a/g"), ("mid/content=5/../6", "mid/6"), (".", ""), ("..", ""), ("../a", "a"),
+        ("./a", "a"), ("/.", "/"), ("/..", "/"), ("/a/.", "/a/"), ("/a/..", "/"), ("/a/../..", "/"),
+        ("a/..", "/"), ("/../a", "/a"), ("//..//a", "//a"),
+    ])
+    func `path text loses its dot segments`(path: String, expected: String) throws {
+        #expect(try IETF.RFC.`3986`.removeDotSegments(fromPath: path) == expected)
+    }
+
+    @Test func `removing dot segments refuses what a path refuses`() {
+        for text in ["/a b/..", "/é", "/a%2"] {
+            #expect(throws: IETF.RFC.`3986`.URI.Path.Error.self) {
+                try IETF.RFC.`3986`.removeDotSegments(fromPath: text)
+            }
+        }
+    }
 }

@@ -540,35 +540,63 @@ extension IETF.RFC.`3986` {
         path.removingDotSegments()
     }
 
+    public static func removeDotSegments(fromPath text: String) throws(URI.Path.Error) -> String {
+        try URI.Path.validate(text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        return removeDotSegments(fromText: text)
+    }
+
     static func removeDotSegments(fromText text: String) -> String {
-        var input = Substring(text)
-        var output = ""
-        output.reserveCapacity(text.utf8.count)
+        guard hasDotSegment(text) else { return text }
 
-        while !input.isEmpty {
+        return String(unsafeUninitializedCapacity: text.utf8.count) { output in
+            var input = text.utf8[...]
+            var count = 0
+            while !input.isEmpty {
+                if input.starts(with: "../".utf8) {
+                    input = input.dropFirst(3)
+                } else if input.starts(with: "./".utf8) || input.starts(with: "/./".utf8) {
+                    input = input.dropFirst(2)
+                } else if input.elementsEqual("/.".utf8) {
+                    input = input.prefix(1)
+                } else if input.starts(with: "/../".utf8) {
+                    input = input.dropFirst(3)
+                    count = unsafe output[..<count].lastIndex(of: 0x2F) ?? 0
+                } else if input.elementsEqual("/..".utf8) {
+                    input = input.prefix(1)
+                    count = unsafe output[..<count].lastIndex(of: 0x2F) ?? 0
+                } else if input.elementsEqual(".".utf8) || input.elementsEqual("..".utf8) {
+                    input = input.dropFirst(input.count)
+                } else {
+                    let end = input.dropFirst().firstIndex(of: 0x2F) ?? input.endIndex
+                    for byte in input[..<end] {
+                        unsafe output[count] = byte
+                        count &+= 1
+                    }
+                    input = input[end...]
+                }
+            }
+            return count
+        }
+    }
 
-            if input.hasPrefix("../") {
-                input = input.dropFirst(3)
-            } else if input.hasPrefix("./") || input.hasPrefix("/./") {
-                input = input.dropFirst(2)
-            } else if input == "/." {
-                input = "/"
-            } else if input.hasPrefix("/../") {
-                input = input.dropFirst(3)
-                output.removeSubrange((output.lastIndex(of: "/") ?? output.startIndex)...)
-            } else if input == "/.." {
-                input = "/"
-                output.removeSubrange((output.lastIndex(of: "/") ?? output.startIndex)...)
-            } else if input == "." || input == ".." {
-                input = ""
-            } else {
-                let end = input.dropFirst().firstIndex(of: "/") ?? input.endIndex
-                output += input[..<end]
-                input = input[end...]
+    private static func hasDotSegment(_ text: String) -> Bool {
+        var dots = 0
+        var other = false
+        for byte in text.utf8 {
+            switch byte {
+            case 0x2F:
+                if !other, dots == 1 || dots == 2 { return true }
+                dots = 0
+                other = false
+
+            case 0x2E:
+                dots += 1
+
+            default:
+                other = true
             }
         }
-
-        return output
+        return !other && (dots == 1 || dots == 2)
     }
 
 }

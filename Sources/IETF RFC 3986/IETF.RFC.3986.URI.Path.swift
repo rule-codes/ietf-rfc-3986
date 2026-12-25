@@ -34,13 +34,22 @@ extension IETF.RFC.`3986`.URI.Path {
 
     private init<Bytes: Swift::Collection>(text: some StringProtocol, decodedFrom bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
+        try Self.validate(text, decodedFrom: bytes)
+        self.init(__unchecked: (), text: text)
+    }
+
+    static func validate<Bytes: Swift::Collection>(
+        _ text: some StringProtocol,
+        decodedFrom bytes: Bytes
+    ) throws(Error)
+    where Bytes.Element == Byte {
         switch IETF.RFC.`3986`.Grammar.defect(
             in: text,
             decodedFrom: bytes,
             allowedRawByte: { IETF.RFC.`3986`.Grammar.isPchar($0) || $0 == 0x2F }
         ) {
         case nil:
-            self.init(__unchecked: (), text: text)
+            break
 
         case .notASCII(let byte):
             throw Error.invalidCharacter(String(text), byte: byte, reason: "non-ASCII byte in path")
