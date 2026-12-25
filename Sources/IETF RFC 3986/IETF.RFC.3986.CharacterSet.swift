@@ -169,16 +169,7 @@ extension IETF.RFC.`3986` {
     ) -> [UInt8] where Bytes.Element == UInt8 {
         var result: [UInt8] = []
         result.reserveCapacity(bytes.count * 3)
-
-        for byte in bytes {
-            if allowed.contains(byte) {
-                result.append(byte)
-            } else {
-                result.append(UInt8(ascii: "%"))
-                result.append(hexDigit(byte >> 4))
-                result.append(hexDigit(byte & 0x0F))
-            }
-        }
+        percentEncode(bytes, into: &result, allowing: allowed)
         return result
     }
 
@@ -188,13 +179,22 @@ extension IETF.RFC.`3986` {
         into buffer: inout Buffer,
         allowing allowed: ByteSet = .unreserved
     ) where Bytes.Element == UInt8, Buffer.Element == UInt8 {
+        percentEncode(bytes, allowing: allowed) { buffer.append($0) }
+    }
+
+    @inlinable
+    public static func percentEncode<Bytes: Swift::Collection>(
+        _ bytes: Bytes,
+        allowing allowed: ByteSet = .unreserved,
+        _ append: (UInt8) -> Void
+    ) where Bytes.Element == UInt8 {
         for byte in bytes {
             if allowed.contains(byte) {
-                buffer.append(byte)
+                append(byte)
             } else {
-                buffer.append(UInt8(ascii: "%"))
-                buffer.append(hexDigit(byte >> 4))
-                buffer.append(hexDigit(byte & 0x0F))
+                append(UInt8(ascii: "%"))
+                append(hexDigit(byte >> 4))
+                append(hexDigit(byte & 0x0F))
             }
         }
     }
