@@ -1,5 +1,3 @@
-import Byte
-
 extension IETF.RFC.`3986`.URI {
 
     @usableFromInline final class Cache: Sendable {
@@ -23,10 +21,8 @@ extension IETF.RFC.`3986`.URI {
             self.components = components
             self.scheme = Self.parsed(components.scheme) { try Scheme($0) }
             self.userinfo = Self.parsed(components.userinfo) { try Userinfo($0) }
-            self.host = Self.parsed(components.hostText) { try Host($0) }
-            self.port = Self.parsed(components.portText) { written throws(Port.Error) in
-                try Port(ascii: written.utf8.map { Byte(bitPattern: $0) })
-            }
+            self.host = components.host ?? Self.parsed(components.hostText) { try Host($0) }
+            self.port = components.portText.flatMap { UInt16($0) }.map { Port($0) }
             self.path = Self.parsed(components.pathText) { try Path($0) } ?? .empty
             self.query = Self.parsed(components.query) { try Query($0) }
             self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
@@ -141,7 +137,7 @@ extension IETF.RFC.`3986`.URI.Cache {
 
         guard string.utf8.allSatisfy({ $0 < 0x80 }) else { return nil }
 
-        let components = parseURI(string)
+        var components = parseURI(string)
 
         if let scheme = components.scheme {
             guard IETF.RFC.`3986`.Grammar.isValidScheme(scheme.utf8) else { return nil }
@@ -158,7 +154,7 @@ extension IETF.RFC.`3986`.URI.Cache {
 
         if let host = components.hostText {
             do throws(IETF.RFC.`3986`.URI.Host.Error) {
-                _ = try IETF.RFC.`3986`.URI.Host(host)
+                components.host = try IETF.RFC.`3986`.URI.Host(host)
             } catch {
                 return nil
             }

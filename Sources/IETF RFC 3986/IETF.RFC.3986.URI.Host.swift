@@ -25,8 +25,7 @@ extension IETF.RFC.`3986`.URI {
 extension IETF.RFC.`3986`.URI.Host {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        let text = String(string)
-        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(text: string, decodedFrom: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
@@ -34,19 +33,19 @@ extension IETF.RFC.`3986`.URI.Host {
         try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
     }
 
-    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    private init<Bytes: Swift::Collection>(text: some StringProtocol, decodedFrom bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         if let unit = text.utf8.first(where: { $0 >= 0x80 }) {
             throw Error.invalidCharacter(
-                text,
+                String(text),
                 byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
                 reason: "non-ASCII byte in host"
             )
         }
 
         if text.utf8.first == 0x5B {
-            guard text.utf8.last == 0x5D else {
-                throw Error.invalidIPv6(text, reason: "Missing closing bracket")
+            guard text.hasSuffix("]") else {
+                throw Error.invalidIPv6(String(text), reason: "Missing closing bracket")
             }
             let literal = text.dropFirst().dropLast()
             self =
@@ -76,20 +75,20 @@ extension IETF.RFC.`3986`.URI.Host {
             break
 
         case .percentEncoding(let reason):
-            throw Error.invalidRegisteredName(text, reason: reason)
+            throw Error.invalidRegisteredName(String(text), reason: reason)
 
         case .notASCII(let byte), .refused(let byte):
             throw Error.invalidCharacter(
-                text,
+                String(text),
                 byte: byte,
                 reason: "Only unreserved, sub-delims, and percent-encoded allowed in registered name"
             )
         }
 
-        self = .registeredName(IETF.RFC.`3986`.Grammar.lowercasedHost(text))
+        self = .registeredName(IETF.RFC.`3986`.Grammar.lowercasedHost(String(text)))
     }
 
-    private static func address(_ text: Substring) throws(Error) -> IETF.RFC.`4291`.IPv6.Address {
+    private static func address(_ text: some StringProtocol) throws(Error) -> IETF.RFC.`4291`.IPv6.Address {
         guard !text.utf8.contains(0x25) else {
             throw Error.invalidIPv6(String(text), reason: "A URI holds no zone identifier (RFC 9844)")
         }

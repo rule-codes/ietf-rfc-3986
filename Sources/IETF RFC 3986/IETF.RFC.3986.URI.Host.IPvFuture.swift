@@ -32,7 +32,7 @@ extension IETF.RFC.`3986`.URI.Host {
 
 extension IETF.RFC.`3986`.URI.Host.IPvFuture {
 
-    init(literal: Substring) throws(IETF.RFC.`3986`.URI.Host.Error) {
+    init(literal: some StringProtocol) throws(IETF.RFC.`3986`.URI.Host.Error) {
         let units = literal.utf8
         guard let dot = units.firstIndex(of: 0x2E) else {
             throw IETF.RFC.`3986`.URI.Host.Error.invalidIPvFuture(String(literal), reason: "Missing '.' after the version")

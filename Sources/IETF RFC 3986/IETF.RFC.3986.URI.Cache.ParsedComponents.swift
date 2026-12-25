@@ -9,5 +9,6 @@ extension IETF.RFC.`3986`.URI.Cache {
         let pathText: Substring
         let query: Substring?
         let fragment: Substring?
+        var host: IETF.RFC.`3986`.URI.Host?
     }
 }

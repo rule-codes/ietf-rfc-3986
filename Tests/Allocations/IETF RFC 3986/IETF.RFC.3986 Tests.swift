@@ -208,7 +208,11 @@
         func `IETF.RFC.3986.URI.settingPath(_:) builds a new URI`() {
             // CEILING: the URI keeps its text of 16 bytes, a cache object and the array of its path segments.
             Self.record("IETF.RFC.`3986`.URI.settingPath(_:)", expected: 3) {
-                Benchmark.consume(Self.absolute.settingPath(Self.path))
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try Self.absolute.settingPath(Self.path))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
@@ -487,6 +491,42 @@
             // CEILING: the URI keeps its text, a cache object and the arrays of its path segments and query parameters.
             Self.record("IETF.RFC.`3986`.URI.appendingQueryItem(name:value:)", expected: 4) {
                 Benchmark.consume(Self.absolute.appendingQueryItem(name: "a", value: "a"))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.init(unchecked:) reads a port without a copy of its digits`() {
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 1) {
+                Benchmark.consume(URI(unchecked: "http://a:1"))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.init(unchecked:) keeps a long path as its segments only`() {
+            // CEILING: the URI keeps a cache object, the array of its path segments and the one long segment.
+            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 3) {
+                Benchmark.consume(URI(unchecked: "a:aaaaaaaaaaaaaaaa/a"))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.init(unchecked:) reads an address literal without a copy of it`() {
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 1) {
+                Benchmark.consume(URI(unchecked: "http://[::ffff:255.255.255.255]"))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.3986.URI.init(_:) reads a long host once`() {
+            // CEILING: the URI keeps a cache object and the text of its host.
+            Self.record("IETF.RFC.`3986`.URI.init(_:)", expected: 2) {
+                do throws(IETF.RFC.`3986`.Error) {
+                    Benchmark.consume(try URI("http://aaaaaaaaaaaaaaaa"))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
     }

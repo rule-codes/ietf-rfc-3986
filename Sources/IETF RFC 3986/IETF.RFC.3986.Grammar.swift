@@ -127,7 +127,7 @@ extension IETF.RFC.`3986`.Grammar {
     }
 
     static func defect<Bytes: Swift::Collection>(
-        in text: String,
+        in text: some StringProtocol,
         decodedFrom bytes: Bytes,
         allowedRawByte isAllowed: (UInt8) -> Bool
     ) -> Defect? where Bytes.Element == Byte {

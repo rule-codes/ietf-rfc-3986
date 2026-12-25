@@ -31,7 +31,7 @@ extension IETF.RFC.`3986`.URI.Path {
         try self.init(text: String(decoding: bytes, as: UTF8.self), decodedFrom: bytes)
     }
 
-    private init<Bytes: Swift::Collection>(text: String, decodedFrom bytes: Bytes) throws(Error)
+    private init<Bytes: Swift::Collection>(text: some StringProtocol, decodedFrom bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         switch IETF.RFC.`3986`.Grammar.defect(
             in: text,
@@ -42,17 +42,17 @@ extension IETF.RFC.`3986`.URI.Path {
             self.init(__unchecked: (), text: text)
 
         case .notASCII(let byte):
-            throw Error.invalidCharacter(text, byte: byte, reason: "non-ASCII byte in path")
+            throw Error.invalidCharacter(String(text), byte: byte, reason: "non-ASCII byte in path")
 
         case .percentEncoding(let reason):
-            throw Error.invalidPercentEncoding(text, reason: reason)
+            throw Error.invalidPercentEncoding(String(text), reason: reason)
 
         case .refused(let byte):
-            throw Error.invalidCharacter(text, byte: byte, reason: "byte outside the path rule of RFC 3986 section 3.3")
+            throw Error.invalidCharacter(String(text), byte: byte, reason: "byte outside the path rule of RFC 3986 section 3.3")
         }
     }
 
-    private init(__unchecked _: Void, text: String) {
+    private init(__unchecked _: Void, text: some StringProtocol) {
         let units = text.utf8
         let isAbsolute = units.first == 0x2F
         var start = isAbsolute ? units.index(after: units.startIndex) : units.startIndex
@@ -101,8 +101,7 @@ extension IETF.RFC.`3986`.URI.Path {
     }
 
     public init(_ string: some StringProtocol) throws(Error) {
-        let text = String(string)
-        try self.init(text: text, decodedFrom: text.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(text: string, decodedFrom: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 }
 
