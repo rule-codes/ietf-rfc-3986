@@ -1,7 +1,7 @@
 import Byte
 
 extension IETF.RFC.`3986` {
-    @frozen public enum Grammar {}
+    public enum Grammar {}
 }
 
 extension IETF.RFC.`3986`.Grammar {

@@ -1,5 +1,5 @@
 extension IETF.RFC.`3986`.URI {
-    @frozen public enum Canonicalization {}
+    public enum Canonicalization {}
 }
 
 #if Coder
