@@ -116,6 +116,11 @@ extension `Percent Encoding Tests` {
             #expect(String(decoding: decoded, as: UTF8.self) == expected)
         }
 
+        @Test(arguments: [("%%41", "%A"), ("%4%41", "%4A"), ("%4", "%4"), ("%4x", "%4x"), ("%41%", "A%")])
+        func `A percent that starts no escape hides none after it`(input: String, expected: String) {
+            #expect(IETF.RFC.`3986`.percentDecode(Array(input.utf8)) == Array(expected.utf8))
+        }
+
         @Test
         func `Mixed encoded and unencoded bytes`() {
             let decoded = IETF.RFC.`3986`.percentDecode(Array("hello world%20test".utf8))
@@ -139,6 +144,19 @@ extension `Percent Encoding Tests` {
         @Test
         func `Hex digits are uppercased`() {
             #expect(IETF.RFC.`3986`.normalizePercentEncoding("hello%2fworld") == "hello%2Fworld")
+        }
+
+        @Test(arguments: ["a%zzb", "a%2", "a%", "%%41"])
+        func `A bad escape stays as it is written`(text: String) {
+            #expect(IETF.RFC.`3986`.normalizePercentEncoding(text) == text)
+        }
+
+        @Test
+        func `Every byte is written with two uppercase hex digits`() {
+            for byte in UInt8.min...UInt8.max {
+                let digits = String(byte, radix: 16, uppercase: true)
+                #expect(IETF.RFC.`3986`.percentEncode([byte], allowing: IETF.RFC.`3986`.ByteSet(low: 0, high: 0)) == Array(("%" + (byte < 16 ? "0" : "") + digits).utf8))
+            }
         }
 
         @Test

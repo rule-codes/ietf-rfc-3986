@@ -77,6 +77,23 @@
                 }
             }
 
+            @Test(arguments: [("a b", "a b"), ("a b:80", "a b:80"), ("[::1", "[::1"), ("[::1]x", "[::1]x")])
+            func `an authority with a malformed host is refused by its host`(text: String, named: String) {
+                #expect(throws: URI.Canonicalization.Error.host(.invalid(named))) { try URI.Canonicalization.authority(text) }
+            }
+
+            @Test
+            func `a port is refused with its number where an integer holds it, else with its text`() throws {
+                #expect(throws: URI.Canonicalization.Error.port(.range(-1))) { try URI.Canonicalization.authority("[::1]:-1") }
+                #expect(throws: URI.Canonicalization.Error.port(.invalid("99999999999999999999"))) {
+                    try URI.Canonicalization.authority("a:99999999999999999999")
+                }
+                let authority = try URI.Authority("a:65536")
+                #expect(throws: URI.Canonicalization.Error.port(.range(65536))) {
+                    try URI(unchecked: "https://example.com/").canonical(authority: authority)
+                }
+            }
+
             @Test
             func `canonical rejects an out of range port`() {
                 let uri = URI(unchecked: "https://example.com/path")

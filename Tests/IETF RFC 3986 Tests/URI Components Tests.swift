@@ -90,6 +90,11 @@ extension `URI Components Tests` {
         }
 
         @Test
+        func `A delimiter that is never closed holds no reference`() {
+            #expect(IETF.RFC.`3986`.URI.references(in: "<http://a/> and <http://b/").map(\.value) == ["http://a/"])
+        }
+
+        @Test
         func `A stray delimiter or text that is no reference hides nothing`() {
             let text = "6\" pipe, a < b, \"é\" and <http://a/>, then <> and \"http://b/\""
             #expect(IETF.RFC.`3986`.URI.references(in: text).map(\.value) == ["http://a/", "http://b/"])

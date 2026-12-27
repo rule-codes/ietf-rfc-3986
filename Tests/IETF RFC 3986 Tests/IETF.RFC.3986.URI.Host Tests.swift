@@ -72,4 +72,19 @@ import Testing
     @Test func `an IPv6 case holds an address of RFC 4291`() throws {
         #expect(try IETF.RFC.`3986`.URI.Host("[::1]") == .ipv6(.loopback))
     }
+
+    @Test func `only an IP literal has an IPv6 address or a future one`() throws {
+        let name = try IETF.RFC.`3986`.URI.Host("example.com")
+        #expect(name.ipv6Address == nil)
+        #expect(name.ipvFuture == nil)
+    }
+
+    @Test(arguments: [("[::1", "[::1", "Missing closing bracket"), ("[zz]", "zz", "Invalid IPv6 address")])
+    func `a malformed IP literal is refused with its reason`(text: String, named: String, reason: String) {
+        #expect(throws: IETF.RFC.`3986`.URI.Host.Error.invalidIPv6(named, reason: reason)) { try IETF.RFC.`3986`.URI.Host(text) }
+    }
+
+    @Test func `an IPv4 error names the address`() {
+        #expect(IETF.RFC.`3986`.URI.Host.Error.invalidIPv4("1.2.3", reason: "why").description == "Invalid IPv4 address '1.2.3': why")
+    }
 }

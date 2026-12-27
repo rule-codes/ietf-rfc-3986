@@ -30,21 +30,20 @@ extension IETF.RFC.`3986`.URI.Port {
             throw Error.empty
         }
 
-        var result: UInt32 = 0
+        var result: UInt16 = 0
         for unit in text.utf8 {
-            guard unit < 0x80 else {
-                throw Error.invalidCharacter(text, byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes))
-            }
             guard (0x30...0x39).contains(unit) else {
-                throw Error.invalidCharacter(text, byte: Byte(bitPattern: unit))
+                throw Error.invalidCharacter(text, byte: IETF.RFC.`3986`.Grammar.byte(of: unit, in: bytes))
             }
-            result = result * 10 + UInt32(unit - 0x30)
-            guard result <= UInt32(UInt16.max) else {
+            let (tens, tensOverflow) = result.multipliedReportingOverflow(by: 10)
+            let (sum, sumOverflow) = tens.addingReportingOverflow(UInt16(unit - 0x30))
+            guard !tensOverflow, !sumOverflow else {
                 throw Error.overflow(text)
             }
+            result = sum
         }
 
-        self.init(__unchecked: (), value: UInt16(result))
+        self.init(__unchecked: (), value: result)
     }
 }
 
@@ -151,7 +150,7 @@ extension IETF.RFC.`3986`.URI.Port: Comparable {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            for byte in String(value.value).utf8 { buffer.append(ASCII.Code(byte)) }
+            IETF.RFC.`3986`.write(value.description) { buffer.append($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

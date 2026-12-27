@@ -111,7 +111,7 @@ extension IETF.RFC.`3986`.URI.Fragment {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            for byte in value.description.utf8 { buffer.append(ASCII.Code(byte)) }
+            IETF.RFC.`3986`.write(value.description) { buffer.append($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

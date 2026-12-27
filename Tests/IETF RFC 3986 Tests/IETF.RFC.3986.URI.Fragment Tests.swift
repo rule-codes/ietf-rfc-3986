@@ -13,6 +13,11 @@ import Testing
         #expect(IETF.RFC.`3986`.URI.Fragment(rawValue: "a#b") == nil)
     }
 
+    @Test(arguments: ["a\nb", "a\rb"])
+    func `a line break in a fragment is refused by name`(text: String) {
+        #expect(throws: IETF.RFC.`3986`.URI.Fragment.Error.containsNewline(text)) { try IETF.RFC.`3986`.URI.Fragment(text) }
+    }
+
     @Test func `an error names the fragment and what is wrong in it`() {
         #expect(IETF.RFC.`3986`.URI.Fragment.Error.containsHash("a#").description == "Fragment 'a#' cannot contain '#' character")
         #expect(IETF.RFC.`3986`.URI.Fragment.Error.containsNewline("a").description == "Fragment 'a' cannot contain newline characters")

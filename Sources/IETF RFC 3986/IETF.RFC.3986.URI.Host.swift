@@ -39,7 +39,7 @@ extension IETF.RFC.`3986`.URI.Host {
         if let unit = text.utf8.first(where: { $0 >= 0x80 }) {
             throw Error.invalidCharacter(
                 String(text),
-                byte: IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
+                byte: IETF.RFC.`3986`.Grammar.byte(of: unit, in: bytes),
                 reason: "non-ASCII byte in host"
             )
         }

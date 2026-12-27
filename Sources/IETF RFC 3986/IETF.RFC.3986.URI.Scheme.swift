@@ -61,17 +61,14 @@ extension IETF.RFC.`3986`.URI.Scheme {
         guard let first = text.utf8.first else {
             throw Error.empty
         }
-        guard first < 0x80 else {
-            throw Error.invalidStart(text, byte: IETF.RFC.`3986`.Grammar.notASCII(first, in: bytes))
-        }
         guard IETF.RFC.`3986`.Grammar.isAlpha(first) else {
-            throw Error.invalidStart(text, byte: Byte(bitPattern: first))
+            throw Error.invalidStart(text, byte: IETF.RFC.`3986`.Grammar.byte(of: first, in: bytes))
         }
 
         if let unit = text.utf8.first(where: { !IETF.RFC.`3986`.Grammar.isSchemeChar($0) }) {
             throw Error.invalidCharacter(
                 text,
-                byte: unit < 0x80 ? Byte(bitPattern: unit) : IETF.RFC.`3986`.Grammar.notASCII(unit, in: bytes),
+                byte: IETF.RFC.`3986`.Grammar.byte(of: unit, in: bytes),
                 reason: "Only letters, digits, +, -, . allowed"
             )
         }
@@ -148,7 +145,7 @@ extension IETF.RFC.`3986`.URI.Scheme: Comparable {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            for byte in value.description.utf8 { buffer.append(ASCII.Code(byte)) }
+            IETF.RFC.`3986`.write(value.description) { buffer.append($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

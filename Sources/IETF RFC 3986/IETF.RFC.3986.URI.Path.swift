@@ -63,21 +63,20 @@ extension IETF.RFC.`3986`.URI.Path {
     }
 
     private init(__unchecked _: Void, text: some StringProtocol) {
-        let units = text.utf8
-        let isAbsolute = units.first == 0x2F
-        var start = isAbsolute ? units.index(after: units.startIndex) : units.startIndex
-        guard start < units.endIndex else {
+        let isAbsolute = text.utf8.first == 0x2F
+        var rest = Substring(text).utf8.dropFirst(isAbsolute ? 1 : 0)
+        guard !rest.isEmpty else {
             self.init(__unchecked: (), segments: [], isAbsolute: isAbsolute)
             return
         }
 
         var segments: [String] = []
-        segments.reserveCapacity(units[start...].count { $0 == 0x2F } + 1)
-        while let end = units[start...].firstIndex(of: 0x2F) {
-            segments.append(String(text[start..<end]))
-            start = units.index(after: end)
+        segments.reserveCapacity(rest.count { $0 == 0x2F } + 1)
+        while let end = rest.firstIndex(of: 0x2F) {
+            segments.append(String(Substring(rest[..<end])))
+            rest = rest[rest.index(after: end)...]
         }
-        segments.append(String(text[start...]))
+        segments.append(String(Substring(rest)))
         self.init(__unchecked: (), segments: segments, isAbsolute: isAbsolute)
     }
 }
@@ -194,7 +193,7 @@ extension IETF.RFC.`3986`.URI.Path: ExpressibleByArrayLiteral {
 extension IETF.RFC.`3986`.URI.Path {
 
     func removingDotSegments() -> Self {
-        guard segments.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." || $0.utf8.contains(0x2F) }) else {
+        guard segments.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) else {
             return self
         }
         return Self(__unchecked: (), text: IETF.RFC.`3986`.removeDotSegments(fromText: description))
@@ -205,7 +204,7 @@ extension IETF.RFC.`3986`.URI.Path: CustomStringConvertible {
 
     public var description: String {
         var text = isAbsolute ? "/" : ""
-        text.reserveCapacity(segments.reduce(1) { $0 + $1.utf8.count + 1 })
+        text.reserveCapacity(segments.reduce(1) { $0 &+ $1.utf8.count &+ 1 })
         for (index, segment) in segments.enumerated() {
             if index > 0 { text += "/" }
             text += segment
@@ -231,7 +230,7 @@ extension IETF.RFC.`3986`.URI.Path: CustomStringConvertible {
                 if index > 0 {
                     buffer.append(ASCII.Code.solidus)
                 }
-                for byte in segment.utf8 { buffer.append(ASCII.Code(byte)) }
+                IETF.RFC.`3986`.write(segment) { buffer.append($0) }
             }
         }
 

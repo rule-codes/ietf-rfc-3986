@@ -33,13 +33,12 @@ extension IETF.RFC.`3986`.URI.Host {
 extension IETF.RFC.`3986`.URI.Host.IPvFuture {
 
     init(literal: some StringProtocol) throws(IETF.RFC.`3986`.URI.Host.Error) {
-        let units = literal.utf8
-        guard let dot = units.firstIndex(of: 0x2E) else {
+        guard let dot = literal.firstIndex(of: ".") else {
             throw IETF.RFC.`3986`.URI.Host.Error.invalidIPvFuture(String(literal), reason: "Missing '.' after the version")
         }
         try self.init(
-            versionFlag: literal[units.index(after: units.startIndex)..<dot],
-            address: literal[units.index(after: dot)...]
+            versionFlag: literal[..<dot].dropFirst(),
+            address: literal[dot...].dropFirst()
         )
     }
 

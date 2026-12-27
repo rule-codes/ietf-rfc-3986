@@ -100,7 +100,7 @@ extension IETF.RFC.`3986`.URI.Query {
     private static func text(of parameters: [(key: String, value: String?)], spare: Int = 0) -> String {
         var text = ""
         text.reserveCapacity(
-            parameters.reduce(spare) { $0 + $1.key.utf8.count + ($1.value.map { $0.utf8.count + 1 } ?? 0) + 1 }
+            parameters.reduce(spare) { $0 &+ $1.key.utf8.count &+ ($1.value.map { $0.utf8.count &+ 1 } ?? 0) &+ 1 }
         )
         for (index, parameter) in parameters.enumerated() {
             if index > 0 { text += "&" }
@@ -159,7 +159,7 @@ extension IETF.RFC.`3986`.URI.Query {
         key: some StringProtocol,
         value: (some StringProtocol)?
     ) throws(Error) -> IETF.RFC.`3986`.URI.Query {
-        let spare = key.utf8.count + (value.map { $0.utf8.count + 1 } ?? 0) + 1
+        let spare = key.utf8.count &+ (value.map { $0.utf8.count &+ 1 } ?? 0) &+ 1
         var text = Self.text(of: parameters, spare: spare)
         if !parameters.isEmpty { text += "&" }
         text += key
@@ -250,7 +250,7 @@ extension IETF.RFC.`3986`.URI.Query {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            for byte in value.description.utf8 { buffer.append(ASCII.Code(byte)) }
+            IETF.RFC.`3986`.write(value.description) { buffer.append($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

@@ -38,10 +38,9 @@
         }
 
         public borrowing func serialize(_ output: Byte, into buffer: inout Buffer) throws(Failure) {
-            let digits: [UInt8] = Array("0123456789ABCDEF".utf8)
             buffer.append(Byte(bitPattern: 0x25))
-            buffer.append(Byte(bitPattern: digits[Int(output.bitPattern >> 4)]))
-            buffer.append(Byte(bitPattern: digits[Int(output.bitPattern & 0x0F)]))
+            buffer.append(Byte(bitPattern: IETF.RFC.`3986`.hexDigit(output.bitPattern >> 4)))
+            buffer.append(Byte(bitPattern: IETF.RFC.`3986`.hexDigit(output.bitPattern & 0x0F)))
         }
     }
 #endif

@@ -151,6 +151,7 @@
             #expect(throws: IETF.RFC.`3986`.URI.Port.Error.overflow("70000")) {
                 try IETF.RFC.`3986`.URI.Port.coder.parse(&input)
             }
+            #expect(input.count == 5)
         }
     }
 
@@ -253,6 +254,15 @@
         }
 
         @Test
+        func `restores the cursor when no percent is read`() {
+            var input = [Byte](utf8: "x2F")[...]
+            #expect(throws: IETF.RFC.`3986`.PercentEncoded.Error.expectedPercent) {
+                try IETF.RFC.`3986`.PercentEncoded.coder.parse(&input)
+            }
+            #expect(input.count == 3)
+        }
+
+        @Test
         func `rejects a truncated triplet and restores the cursor`() {
             var input = [Byte](utf8: "%2")[...]
             #expect(throws: IETF.RFC.`3986`.PercentEncoded.Error.expectedHexDigit) {
@@ -302,6 +312,15 @@
             #expect(input.isEmpty)
         }
 
+        @Test(arguments: ["http/x", "http://a b%zz", "http://[::1", "a:/%zz", "a:b?%zz", "a:b#%zz"])
+        func `rejects a malformed component and restores the cursor`(text: String) {
+            var input = [Byte](utf8: text)[...]
+            #expect(throws: IETF.RFC.`3986`.Error.self) {
+                try IETF.RFC.`3986`.URI.coder.parse(&input)
+            }
+            #expect(input.count == text.utf8.count)
+        }
+
         @Test
         func `rejects a missing scheme`() {
             var input = [Byte](utf8: "//example.com")[...]
@@ -332,6 +351,28 @@
             let authority = try IETF.RFC.`3986`.URI.Authority.coder.parse(&input)
             #expect(authority.port == nil)
             #expect(input.first == Byte(bitPattern: 0x3F))
+        }
+    }
+
+    extension `IETF.RFC.3986 Tests`.Coder {
+        @Suite struct `Bad Escape Tests` {}
+    }
+
+    extension `IETF.RFC.3986 Tests`.Coder.`Bad Escape Tests` {
+
+        @Test
+        func `a component with a bad escape is refused and restores the cursor`() {
+            var input = [Byte](utf8: "a%zz")[...]
+            #expect(throws: IETF.RFC.`3986`.URI.Userinfo.Error.self) { try IETF.RFC.`3986`.URI.Userinfo.coder.parse(&input) }
+            #expect(input.count == 4)
+            #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) { try IETF.RFC.`3986`.URI.Host.coder.parse(&input) }
+            #expect(input.count == 4)
+            #expect(throws: IETF.RFC.`3986`.URI.Path.Error.self) { try IETF.RFC.`3986`.URI.Path.coder.parse(&input) }
+            #expect(input.count == 4)
+            #expect(throws: IETF.RFC.`3986`.URI.Query.Error.self) { try IETF.RFC.`3986`.URI.Query.coder.parse(&input) }
+            #expect(input.count == 4)
+            #expect(throws: IETF.RFC.`3986`.URI.Fragment.Error.self) { try IETF.RFC.`3986`.URI.Fragment.coder.parse(&input) }
+            #expect(input.count == 4)
         }
     }
 #endif

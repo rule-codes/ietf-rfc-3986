@@ -36,4 +36,12 @@ import Testing
             try IETF.RFC.`3986`.URI.Scheme(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
         }
     }
+
+    @Test func `an empty scheme and a byte outside the rule are refused by name`() {
+        #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.empty) { try IETF.RFC.`3986`.URI.Scheme("") }
+        #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.invalidStart("é", byte: Byte(bitPattern: 0xC3))) { try IETF.RFC.`3986`.URI.Scheme("é") }
+        #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.invalidCharacter("a_é", byte: Byte(bitPattern: 0x5F), reason: "Only letters, digits, +, -, . allowed")) {
+            try IETF.RFC.`3986`.URI.Scheme("a_é")
+        }
+    }
 }

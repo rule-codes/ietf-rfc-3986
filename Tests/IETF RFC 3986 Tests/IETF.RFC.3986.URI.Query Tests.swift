@@ -76,4 +76,21 @@ import Testing
             try IETF.RFC.`3986`.URI.Query(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
         }
     }
+
+    @Test func `empty parts are no parameters, and only the first equals sign divides`() throws {
+        let query = try IETF.RFC.`3986`.URI.Query("&a=1=2&&=b&c=&d&")
+        #expect(query.parameters.map(\.key) == ["a", "", "c", "d"])
+        #expect(query.parameters.map(\.value) == ["1=2", "b", "", nil])
+    }
+
+    @Test func `an index outside the parameters stops the program`() async {
+        await #expect(processExitsWith: .failure) {
+            let query: IETF.RFC.`3986`.URI.Query = [("a", "b")]
+            print(query[1])
+        }
+        await #expect(processExitsWith: .failure) {
+            let query: IETF.RFC.`3986`.URI.Query = [("a", "b")]
+            print(query.index(after: .max))
+        }
+    }
 }

@@ -158,7 +158,7 @@ extension IETF.RFC.`3986`.URI.Authority.Error {
 
             if let port = authority.port?.description ?? authority.unheldPort {
                 buffer.append(ASCII.Code.colon)
-                for byte in port.utf8 { buffer.append(ASCII.Code(byte)) }
+                IETF.RFC.`3986`.write(port) { buffer.append($0) }
             }
         }
 

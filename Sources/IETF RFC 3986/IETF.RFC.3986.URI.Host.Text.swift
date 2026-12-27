@@ -28,7 +28,7 @@
         static func write(_ host: IETF.RFC.`3986`.URI.Host, _ append: (ASCII.Code) -> Void) {
             switch host {
             case .ipv4(let address):
-                for byte in address.description.utf8 { append(ASCII.Code(byte)) }
+                IETF.RFC.`3986`.write(address.description, append)
 
             case .ipv6(let address):
                 append(.leftBracket)
@@ -37,17 +37,11 @@
 
             case .ipvFuture(let literal):
                 append(.leftBracket)
-                for byte in literal.description.utf8 { append(ASCII.Code(byte)) }
+                IETF.RFC.`3986`.write(literal.description, append)
                 append(.rightBracket)
 
             case .registeredName(let name):
-                for byte in name.utf8 {
-                    guard byte >= 0x80 else {
-                        append(ASCII.Code(byte))
-                        continue
-                    }
-                    for encoded in IETF.RFC.`3986`.percentEncode(CollectionOfOne(byte)) { append(ASCII.Code(encoded)) }
-                }
+                IETF.RFC.`3986`.write(name, append)
             }
         }
     }

@@ -12,7 +12,7 @@ extension IETF.RFC.`3986`.URI {
                 throw .port(.range(0))
             }
             if let unheld = authority.unheldPort {
-                throw IETF.RFC.`3986`.URI.Canonicalization.refusal(ofUnheldPort: unheld)
+                throw IETF.RFC.`3986`.URI.Canonicalization.refusal(ofPort: unheld)
             }
 
             if !path.isAbsolute, !path.isEmpty {
@@ -50,16 +50,11 @@ extension IETF.RFC.`3986`.URI.Canonicalization {
         do throws(IETF.RFC.`3986`.URI.Authority.Error) {
             authority = try IETF.RFC.`3986`.URI.Authority(text)
         } catch {
-            if let port = Self.port(in: text) {
-                if let value = Int(port) {
-                    throw .port(.range(value))
-                }
-                throw .port(.invalid(port))
-            }
+            if case .invalidPort(let port) = error { throw refusal(ofPort: port) }
             throw .host(.invalid(text))
         }
         if let unheld = authority.unheldPort {
-            throw refusal(ofUnheldPort: unheld)
+            throw refusal(ofPort: unheld)
         }
         guard authority.host != .registeredName("") else {
             throw .host(.empty)
@@ -67,26 +62,8 @@ extension IETF.RFC.`3986`.URI.Canonicalization {
         return authority
     }
 
-    static func refusal(ofUnheldPort digits: String) -> IETF.RFC.`3986`.URI.Canonicalization.Error {
+    static func refusal(ofPort digits: String) -> IETF.RFC.`3986`.URI.Canonicalization.Error {
         guard let value = Int(digits) else { return .port(.invalid(digits)) }
         return .port(.range(value))
-    }
-
-    private static func port(in authority: String) -> String? {
-        if authority.hasPrefix("[") {
-            guard let close = authority.firstIndex(of: "]") else {
-                return nil
-            }
-            let suffix = authority[authority.index(after: close)...]
-            guard suffix.first == ":" else {
-                return nil
-            }
-            return String(suffix.dropFirst())
-        }
-
-        guard let colon = authority.firstIndex(of: ":") else {
-            return nil
-        }
-        return String(authority[authority.index(after: colon)...])
     }
 }

@@ -72,12 +72,7 @@
                 }
             }
 
-            do throws(Failure) {
-                return try IETF.RFC.`3986`.URI(text)
-            } catch {
-                input.seek(to: start)
-                throw error
-            }
+            return try IETF.RFC.`3986`.URI(text)
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {

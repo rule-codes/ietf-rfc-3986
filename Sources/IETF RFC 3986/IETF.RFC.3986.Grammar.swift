@@ -1,5 +1,9 @@
 import Byte
 
+#if Coder
+    import ASCII
+#endif
+
 extension IETF.RFC.`3986` {
     public enum Grammar {}
 }
@@ -120,10 +124,10 @@ extension IETF.RFC.`3986`.Grammar {
 
 extension IETF.RFC.`3986`.Grammar {
 
-    static func notASCII<Bytes: Swift::Collection>(_ unit: UInt8, in bytes: Bytes) -> Byte
+    static func byte<Bytes: Swift::Collection>(of unit: UInt8, in bytes: Bytes) -> Byte
     where Bytes.Element == Byte {
-        for byte in bytes where byte.bitPattern >= 0x80 { return byte }
-        return Byte(bitPattern: unit)
+        guard unit & 0x80 != 0, let byte = bytes.first(where: { $0.bitPattern >= 0x80 }) else { return Byte(bitPattern: unit) }
+        return byte
     }
 
     static func defect<Bytes: Swift::Collection>(
@@ -131,9 +135,15 @@ extension IETF.RFC.`3986`.Grammar {
         decodedFrom bytes: Bytes,
         allowedRawByte isAllowed: (UInt8) -> Bool
     ) -> Defect? where Bytes.Element == Byte {
-        if let unit = text.utf8.first(where: { $0 >= 0x80 }) {
-            return .notASCII(notASCII(unit, in: bytes))
-        }
+        guard let defect = defect(in: text, allowedRawByte: isAllowed) else { return nil }
+        guard let unit = text.utf8.first(where: { $0 >= 0x80 }) else { return defect }
+        return .notASCII(byte(of: unit, in: bytes))
+    }
+
+    private static func defect(
+        in text: some StringProtocol,
+        allowedRawByte isAllowed: (UInt8) -> Bool
+    ) -> Defect? {
         var iterator = text.utf8.makeIterator()
         while let unit = iterator.next() {
             if unit == 0x25 {
@@ -150,3 +160,12 @@ extension IETF.RFC.`3986`.Grammar {
         return nil
     }
 }
+
+#if Coder
+    extension IETF.RFC.`3986` {
+
+        static func write(_ text: String, _ append: (ASCII.Code) -> Void) {
+            percentEncode(text.utf8, allowing: ByteSet(low: .max, high: .max)) { append(ASCII.Code($0 & 0x7F)) }
+        }
+    }
+#endif

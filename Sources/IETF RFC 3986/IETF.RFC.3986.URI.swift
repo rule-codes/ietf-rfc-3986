@@ -98,8 +98,9 @@ extension IETF.RFC.`3986`.URI {
 
     public var displayText: String {
         guard let written = cache.components.userinfo, let colon = written.firstIndex(of: ":") else { return value }
+        let password = written[written.index(after: colon)...]
         var text = value
-        text.removeSubrange(value.index(after: colon)..<written.endIndex)
+        text.removeSubrange(password.startIndex..<password.endIndex)
         return text
     }
 
@@ -133,8 +134,8 @@ extension IETF.RFC.`3986`.URI {
     ) -> String {
         var text = ""
         text.reserveCapacity(
-            (scheme.map { $0.utf8.count + 1 } ?? 0) + (authority.map { $0.utf8.count + 2 } ?? 0) + path.utf8.count
-                + (query.map { $0.utf8.count + 1 } ?? 0) + (fragment.map { $0.utf8.count + 1 } ?? 0)
+            (scheme.map { $0.utf8.count &+ 1 } ?? 0) &+ (authority.map { $0.utf8.count &+ 2 } ?? 0) &+ path.utf8.count
+                &+ (query.map { $0.utf8.count &+ 1 } ?? 0) &+ (fragment.map { $0.utf8.count &+ 1 } ?? 0)
         )
         if let scheme {
             text += scheme
@@ -237,13 +238,13 @@ extension IETF.RFC.`3986`.URI {
         }
 
         var authority: String?
-        if components.authority != nil {
+        if let hostText = components.hostText {
             var text = ""
             if let userinfo = components.userinfo {
                 text += encoding(String(userinfo))
                 text += "@"
             }
-            text += IETF.RFC.`3986`.Grammar.lowercasedHost(encoding(String(components.hostText ?? "")))
+            text += IETF.RFC.`3986`.Grammar.lowercasedHost(encoding(String(hostText)))
             if let port {
                 if port != scheme?.defaultPort {
                     text += ":"
@@ -548,35 +549,29 @@ extension IETF.RFC.`3986` {
     static func removeDotSegments(fromText text: String) -> String {
         guard hasDotSegment(text) else { return text }
 
-        return String(unsafeUninitializedCapacity: text.utf8.count) { output in
-            var input = text.utf8[...]
-            var count = 0
-            while !input.isEmpty {
-                if input.starts(with: "../".utf8) {
-                    input = input.dropFirst(3)
-                } else if input.starts(with: "./".utf8) || input.starts(with: "/./".utf8) {
-                    input = input.dropFirst(2)
-                } else if input.elementsEqual("/.".utf8) {
-                    input = input.prefix(1)
-                } else if input.starts(with: "/../".utf8) {
-                    input = input.dropFirst(3)
-                    count = unsafe output[..<count].lastIndex(of: 0x2F) ?? 0
-                } else if input.elementsEqual("/..".utf8) {
-                    input = input.prefix(1)
-                    count = unsafe output[..<count].lastIndex(of: 0x2F) ?? 0
-                } else if input.elementsEqual(".".utf8) || input.elementsEqual("..".utf8) {
-                    input = input.dropFirst(input.count)
-                } else {
-                    let end = input.dropFirst().firstIndex(of: 0x2F) ?? input.endIndex
-                    for byte in input[..<end] {
-                        unsafe output[count] = byte
-                        count &+= 1
-                    }
-                    input = input[end...]
-                }
+        var output = ""
+        output.reserveCapacity(text.utf8.count)
+        var rooted = text.utf8.first == 0x2F
+        var rest = text[...].utf8.dropFirst(rooted ? 1 : 0)
+        while true {
+            let end = rest.firstIndex(of: 0x2F)
+            let segment = if let end { rest[..<end] } else { rest }
+            let isParent = segment.elementsEqual("..".utf8)
+            let isDotSegment = isParent || segment.elementsEqual(".".utf8)
+
+            if isParent, rooted { removeLastSegment(of: &output) }
+            if rooted, !isDotSegment || end == nil { output += "/" }
+            if !isDotSegment {
+                output += Substring(segment)
+                rooted = true
             }
-            return count
+            guard let end else { return output }
+            rest = rest[rest.index(after: end)...]
         }
+    }
+
+    private static func removeLastSegment(of output: inout String) {
+        output.removeSubrange((output.utf8.lastIndex(of: 0x2F) ?? output.startIndex)...)
     }
 
     private static func hasDotSegment(_ text: String) -> Bool {
@@ -585,18 +580,18 @@ extension IETF.RFC.`3986` {
         for byte in text.utf8 {
             switch byte {
             case 0x2F:
-                if !other, dots == 1 || dots == 2 { return true }
+                if !other, dots > 0 { return true }
                 dots = 0
                 other = false
 
             case 0x2E:
-                dots += 1
+                if dots < 2 { dots += 1 } else { other = true }
 
             default:
                 other = true
             }
         }
-        return !other && (dots == 1 || dots == 2)
+        return !other && dots > 0
     }
 
 }
@@ -623,7 +618,7 @@ extension IETF.RFC.`3986` {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == ASCII.Code {
-            for byte in value.description.utf8 { buffer.append(ASCII.Code(byte)) }
+            IETF.RFC.`3986`.write(value.description) { buffer.append($0) }
         }
 
         public static func serialize<Buffer: RangeReplaceableCollection>(

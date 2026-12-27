@@ -108,9 +108,6 @@ extension IETF.RFC.`3986`.CharacterSet {
     public static let fragment: Self = query
 }
 
-extension IETF.RFC.`3986` {
-}
-
 extension IETF.RFC.`3986`.ByteSet {
 
     @inlinable
@@ -168,7 +165,7 @@ extension IETF.RFC.`3986` {
         allowing allowed: ByteSet = .unreserved
     ) -> [UInt8] where Bytes.Element == UInt8 {
         var result: [UInt8] = []
-        result.reserveCapacity(bytes.count * 3)
+        result.reserveCapacity(min(bytes.count, .max / 3) * 3)
         percentEncode(bytes, into: &result, allowing: allowed)
         return result
     }
@@ -237,55 +234,45 @@ extension IETF.RFC.`3986` {
     @inlinable
     package static func hexDigit(_ nibble: UInt8) -> UInt8 {
         guard nibble < 10 else {
-            return UInt8(ascii: "A") + nibble - 10
+            return UInt8(ascii: "A") &+ nibble &- 10
         }
-        return UInt8(ascii: "0") + nibble
+        return UInt8(ascii: "0") &+ nibble
     }
 
     @inlinable
     package static func hexDigitValue(_ byte: UInt8) -> UInt8? {
-        guard ASCII.Classification.isHexDigit(byte) else { return nil }
-        return ASCII.Hexadecimal.value(ASCII.Code(unchecked: Byte(bitPattern: byte)))
+        guard ASCII.Classification.isHexDigit(byte), byte < 0x80 else { return nil }
+        return ASCII.Hexadecimal.value(ASCII.Code(byte))
     }
 }
 
 extension IETF.RFC.`3986` {
 
     public static func normalizePercentEncoding(_ string: String) -> String {
+        guard string.utf8.contains(0x25) else { return string }
         var result = ""
-        var index = string.startIndex
+        var rest = string[...]
 
-        while index < string.endIndex {
-            if string[index] == "%",
-                let nextIndex = string.index(index, offsetBy: 1, limitedBy: string.endIndex),
-                let thirdIndex = string.index(index, offsetBy: 3, limitedBy: string.endIndex)
-            {
-                let hexString = String(string[nextIndex..<thirdIndex])
+        while let percent = rest.firstIndex(of: "%") {
+            result += rest[..<percent]
+            let escape = rest[percent...].prefix(3)
+            rest = rest[percent...].dropFirst(3)
 
-                let uppercasedHex = hexString.uppercased()
+            let hex = escape.dropFirst().uppercased()
+            guard hex.utf8.count == 2, let byte = UInt8(hex, radix: 16) else {
+                result += escape
+                continue
+            }
 
-                if let byte = UInt8(uppercasedHex, radix: 16) {
-                    let scalar = Unicode.Scalar(byte)
-                    let character = Character(scalar)
-
-                    if IETF.RFC.`3986`.CharacterSet.unreserved.contains(character) {
-                        result.append(character)
-                    } else {
-
-                        result.append("%")
-                        result.append(uppercasedHex)
-                    }
-                } else {
-
-                    result.append(contentsOf: string[index..<thirdIndex])
-                }
-
-                index = thirdIndex
+            let decoded = Character(Unicode.Scalar(byte))
+            if IETF.RFC.`3986`.CharacterSet.unreserved.contains(decoded) {
+                result.append(decoded)
             } else {
-                result.append(string[index])
-                index = string.index(after: index)
+                result += "%"
+                result += hex
             }
         }
+        result += rest
 
         return result
     }

@@ -17,4 +17,10 @@ import Testing
             try IETF.RFC.`3986`.URI.Authority("a b@example.com")
         }
     }
+
+    @Test func `an IP literal has no port when none is written`() throws {
+        let authority = try IETF.RFC.`3986`.URI.Authority("[::1]")
+        #expect(authority.port == nil)
+        #expect(authority.unheldPort == nil)
+    }
 }

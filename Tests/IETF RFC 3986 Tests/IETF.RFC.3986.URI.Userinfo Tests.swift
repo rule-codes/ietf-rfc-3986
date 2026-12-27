@@ -28,4 +28,11 @@ import Testing
             try IETF.RFC.`3986`.URI.Userinfo(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
         }
     }
+
+    @Test func `a bad escape is refused, and an empty password is none`() {
+        #expect(throws: IETF.RFC.`3986`.URI.Userinfo.Error.invalidPercentEncoding("a%zz", reason: "Invalid hex digits after '%'")) {
+            try IETF.RFC.`3986`.URI.Userinfo("a%zz")
+        }
+        #expect(IETF.RFC.`3986`.URI.Userinfo(rawValue: "user:")?.password == nil)
+    }
 }

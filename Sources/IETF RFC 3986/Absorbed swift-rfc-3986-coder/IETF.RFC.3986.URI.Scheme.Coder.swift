@@ -29,12 +29,7 @@
                 throw .invalidStart(String(decoding: [first], as: UTF8.self), byte: first)
             }
             let rest = input.take { IETF.RFC.`3986`.Grammar.isSchemeChar($0.bitPattern) }
-            do throws(Failure) {
-                return try IETF.RFC.`3986`.URI.Scheme(ascii: [first] + rest)
-            } catch {
-                input.seek(to: start)
-                throw error
-            }
+            return try IETF.RFC.`3986`.URI.Scheme(ascii: [first] + rest)
         }
 
         public borrowing func serialize(_ output: Output, into buffer: inout Buffer) throws(Failure) {

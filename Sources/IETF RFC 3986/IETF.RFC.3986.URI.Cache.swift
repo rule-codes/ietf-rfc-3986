@@ -75,9 +75,13 @@ extension IETF.RFC.`3986`.URI.Cache {
 
         if remaining.hasPrefix("//") {
             let afterSlashes = remaining.dropFirst(2)
-            let authorityEnd = afterSlashes.firstIndex(of: "/") ?? afterSlashes.endIndex
-            authority = afterSlashes[..<authorityEnd]
-            remaining = afterSlashes[authorityEnd...]
+            if let slash = afterSlashes.firstIndex(of: "/") {
+                authority = afterSlashes[..<slash]
+                remaining = afterSlashes[slash...]
+            } else {
+                authority = afterSlashes
+                remaining = ""
+            }
         }
 
         let path = remaining

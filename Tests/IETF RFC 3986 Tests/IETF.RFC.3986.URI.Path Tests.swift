@@ -89,4 +89,25 @@ import Testing
             }
         }
     }
+
+    @Test func `a path of one dot segment is its root alone`() throws {
+        #expect(try IETF.RFC.`3986`.removeDotSegments(from: IETF.RFC.`3986`.URI.Path("/.")).description == "/")
+        #expect(try IETF.RFC.`3986`.removeDotSegments(from: IETF.RFC.`3986`.URI.Path("/..")).description == "/")
+    }
+
+    @Test(arguments: [("/.../a", "/.../a"), ("/a/..../b/..", "/a/..../"), ("/.a/./b.", "/.a/b."), ("/a//../b", "/a/b")])
+    func `only one or two dots alone are a dot segment`(path: String, expected: String) throws {
+        #expect(try IETF.RFC.`3986`.removeDotSegments(fromPath: path) == expected)
+    }
+
+    @Test func `an index outside the segments stops the program`() async {
+        await #expect(processExitsWith: .failure) {
+            let path: IETF.RFC.`3986`.URI.Path = ["a"]
+            print(path[1])
+        }
+        await #expect(processExitsWith: .failure) {
+            let path: IETF.RFC.`3986`.URI.Path = ["a"]
+            print(path.index(after: .max))
+        }
+    }
 }

@@ -59,6 +59,13 @@ struct `IETF.RFC.3986.URI+Codable Tests` {
     }
 
     @Test
+    func `a malformed query fails to decode`() {
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(IETF.RFC.`3986`.URI.Query.self, from: Data(#""a=%zz""#.utf8))
+        }
+    }
+
+    @Test
     func `a port codes as its number`() async throws {
         let port = IETF.RFC.`3986`.URI.Port(8080)
 
