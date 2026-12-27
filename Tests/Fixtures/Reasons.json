@@ -9,14 +9,14 @@
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Path.swift subscript index",
-    "digest": "d7ff81b09a4b6989-f0ce2c5ad90d191c",
+    "digest": "d7ff81b09a4b6989-9f0baf2ce3c8f701",
     "claim": "precondition",
     "reason": "Collection fixes this subscript: it can neither fail nor return nothing for an index outside startIndex..<endIndex. The test 'an index outside the segments stops the program' holds the boundary.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Path.swift index arithmetic",
-    "digest": "4fce120c22adb404-f0ce2c5ad90d191c",
+    "digest": "4fce120c22adb404-9f0baf2ce3c8f701",
     "claim": "precondition",
     "reason": "Collection fixes index(after:): it can neither fail nor return nothing, and only an index before endIndex has a next one. The test 'an index outside the segments stops the program' holds it at the largest integer.",
     "writer": 10113
@@ -44,42 +44,42 @@
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "80b4236a924c8d88-2ebd9ac43654e1bd",
+    "digest": "80b4236a924c8d88-ae162309c1de92a6",
     "claim": "safe",
     "reason": "The loop condition index < bytes.endIndex holds here, and index starts at startIndex and is moved by index(after:) only. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "e06fbba248e58bb4-2ebd9ac43654e1bd",
+    "digest": "e06fbba248e58bb4-ae162309c1de92a6",
     "claim": "safe",
     "reason": "hiIndex is the index after index, and the condition hiIndex < bytes.endIndex stands around this read. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "24b057948bd5365a-2ebd9ac43654e1bd",
+    "digest": "24b057948bd5365a-ae162309c1de92a6",
     "claim": "safe",
     "reason": "loIndex is the index after hiIndex, and the condition loIndex < bytes.endIndex stands before this read in the same if. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "d794888f26d89aca-2ebd9ac43654e1bd",
+    "digest": "d794888f26d89aca-ae162309c1de92a6",
     "claim": "safe",
     "reason": "The loop condition index < bytes.endIndex holds here, for index has not moved since: the branch that moves it continues the loop. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.Grammar.swift write call",
-    "digest": "4a22491b2cd87562-b34e3b2e1ec6041e",
+    "digest": "4a22491b2cd87562-70f9e5db81890ad9",
     "claim": "safe",
     "reason": "The initializer needs a value below 0x80, and the mask & 0x7F in this call gives none above 0x7F. The closure percentEncode calls gets ASCII bytes only, so the mask changes none.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Path.swift init precondition",
-    "digest": "5ad57cbbce7368d3-af6bccde9619e8e3",
+    "digest": "5ad57cbbce7368d3-5a21cef84b3b6998",
     "claim": "precondition",
     "reason": "ExpressibleByArrayLiteral fixes this initializer, which can neither fail nor return nothing; a literal stands in the source, and text from elsewhere takes the initializer that throws. The test 'an array literal outside pchar stops the program' holds it.",
     "writer": 10113
@@ -149,14 +149,14 @@
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.swift displayText unseen",
-    "digest": "44d4b3705a53fd3f-69fd5e45a66c7dd1",
+    "digest": "44d4b3705a53fd3f-080ba3190548f3e6",
     "claim": "safe",
     "reason": "password is a slice of written, which Cache.parseURI cut from the text that Cache.init keeps as value, and text is a copy of value: its bounds are indices of text, in order.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.swift removeLastSegment unseen",
-    "digest": "f32384bc881c8f27-e64189c9c1c85e67",
+    "digest": "f32384bc881c8f27-a8e65e03692b03c6",
     "claim": "safe",
     "reason": "The lower bound is an index that lastIndex(of:) found in output itself, or its startIndex, and the range runs to the end of output. A slash is one byte, so the index stands at a character's edge in UTF-8.",
     "writer": 10113
