@@ -12,6 +12,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "IETF RFC 3986", package: "ietf-rfc-3986")`
 - `.product(name: "IETF RFC 3986 Foundation Integration", package: "ietf-rfc-3986")`
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
+
+`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `IETF RFC 3986` (library)
@@ -53,6 +69,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3986.URI.Canonicalization` (enum)
 - `IETF.RFC.3986.URI.Canonicalization.Error` (enum)
 - `IETF.RFC.3986.URI.Canonicalization.Error.Host` (enum)
+- `IETF.RFC.3986.URI.Canonicalization.Error.Path` (enum)
 - `IETF.RFC.3986.URI.Canonicalization.Error.Port` (enum)
 - `IETF.RFC.3986.URI.Coder` (struct)
 - `IETF.RFC.3986.URI.Coder.Failure` (typealias)
@@ -68,10 +85,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3986.URI.Host.Coder.Failure` (typealias)
 - `IETF.RFC.3986.URI.Host.Coder.Output` (typealias)
 - `IETF.RFC.3986.URI.Host.Error` (enum)
+- `IETF.RFC.3986.URI.Host.IPvFuture` (struct)
 - `IETF.RFC.3986.URI.Host.Text` (struct)
 - `IETF.RFC.3986.URI.Host.Text.Buffer` (typealias)
 - `IETF.RFC.3986.URI.Host.Text.Failure` (typealias)
 - `IETF.RFC.3986.URI.Host.Text.Output` (typealias)
+- `IETF.RFC.3986.URI.Host.Written` (struct)
 - `IETF.RFC.3986.URI.Path` (struct)
 - `IETF.RFC.3986.URI.Path.Coder` (struct)
 - `IETF.RFC.3986.URI.Path.Coder.Failure` (typealias)
