@@ -93,10 +93,23 @@ extension IETF.RFC.`3986`.URI.Host {
         guard !text.utf8.contains(0x25) else {
             throw Error.invalidIPv6(String(text), reason: "A URI holds no zone identifier (RFC 9844)")
         }
+        guard !text.utf8.contains(0x2E) || endsInIPv4Address(text) else {
+            throw Error.invalidIPv6(String(text), reason: "Its last part is no IPv4 address")
+        }
         do throws(IETF.RFC.`4291`.IPv6.Address.Error) {
             return try IETF.RFC.`4291`.IPv6.Address(ascii: text.utf8.lazy.map(Byte.init(bitPattern:)))
         } catch {
             throw Error.invalidIPv6(String(text), reason: "Invalid IPv6 address")
+        }
+    }
+
+    private static func endsInIPv4Address(_ text: some StringProtocol) -> Bool {
+        let start = text.lastIndex(of: ":").map { text.index(after: $0) } ?? text.startIndex
+        do throws(IETF.RFC.`791`.IPv4.Address.Error) {
+            _ = try IETF.RFC.`791`.IPv4.Address(ascii: text[start...].utf8.lazy.map(Byte.init(bitPattern:)))
+            return true
+        } catch {
+            return false
         }
     }
 }
