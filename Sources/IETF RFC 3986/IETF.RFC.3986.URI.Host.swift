@@ -104,9 +104,9 @@ extension IETF.RFC.`3986`.URI.Host {
     }
 
     private static func endsInIPv4Address(_ text: some StringProtocol) -> Bool {
-        let start = text.lastIndex(of: ":").map { text.index(after: $0) } ?? text.startIndex
+        guard let part = text.split(separator: ":").last else { return false }
         do throws(IETF.RFC.`791`.IPv4.Address.Error) {
-            _ = try IETF.RFC.`791`.IPv4.Address(ascii: text[start...].utf8.lazy.map(Byte.init(bitPattern:)))
+            _ = try IETF.RFC.`791`.IPv4.Address(ascii: part.utf8.lazy.map(Byte.init(bitPattern:)))
             return true
         } catch {
             return false
