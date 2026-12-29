@@ -1,10 +1,12 @@
 # ietf-rfc-3986
 
+An independent implementation of IETF RFC 3986. Not affiliated with, endorsed by or certified by the IETF.
+
 Use this package when you need to check, take apart, normalize or resolve URIs, or percent-encode bytes for one.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -15,14 +17,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -130,29 +124,15 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ## Left out
 
-What RFC 3986 says that this package does not do, with the reason.
-
-Belongs to another package:
-
-- The syntax and length of DNS names (3.2.2): `rule-codes/ietf-rfc-1123`.
-- Internationalized domain names (3.2.2): `rule-codes/ietf-rfc-5890`.
-- Letter case in a `mailto` address (6.2.3): `rule-codes/ietf-rfc-6068`.
-- The default host of a scheme, such as `file` (3.2.2, 6.2.3): the package of that scheme. RFC 8089 has none yet.
-- Where a base URI comes from (5.1.1 to 5.1.4): the package of the document format or protocol, or the application.
-
-Obsolete:
-
-- The non-strict reading of `http:g` (5.2.2, 5.4.2): kept by the RFC for old software only, and it says to avoid it.
-- The rule names of RFC 2396 (D.2).
-- Zone identifiers in URIs (RFC 6874): obsolete since RFC 9844.
-
-Advice that code here cannot carry out:
-
-- What a resource is, transcription, URL and URN (1.1, 1.2).
-- Registration of schemes and what their specifications must say (3.1, 4.3).
-- Guessing the scheme of `www.example.com` (4.5): the RFC says there is no standard way.
-- Learning equivalence from redirects (6.2.4).
-- Which ports, `%00` and file names an application refuses (7.1 to 7.3).
-- Storing no secrets in URIs, and showing userinfo in another colour (3.2.1, 7.5, 7.6). `displayText` leaves out the password.
-- Whether a hyphen before a line break belongs to a URI in running text (Appendix C): the RFC says it may or may not; `references(in:)` keeps it.
-- Rules for authors of specifications (RFC 8820).
+- Sections 1, 1.1, 1.1.3, 1.2.1, 1.2.2 and 1.2.3: advice that code cannot carry out. They say what a URI is, what it is for and how its syntax was designed, and ask nothing of a program; the syntax itself is section 3.
+- Section 1.3: in another package: rule-codes/ietf-rfc-5234, from which the section takes the notation and its core rules
+- Section 4: advice that code cannot carry out. It introduces the forms of reference that sections 4.1 to 4.5 define.
+- Section 4.5: advice that code cannot carry out. It says that there is no standard way to guess the scheme of a text such as www.example.com, and that the practice is to be avoided.
+- Section 5.1.1: in another package: the package of each document format, such as rule-codes/whatwg-html; the section leaves the syntax to the format
+- Sections 5.1.2, 5.1.3 and 5.1.4: advice that code cannot carry out. They say which URI the application has as its base: that of the message around the document, the one it was fetched with, or one of its own. The application hands that URI to resolve.
+- Sections 6 and 6.2: advice that code cannot carry out. They introduce the ways to compare that sections 6.2.1 to 6.2.4 describe, and leave the choice to the application.
+- Section 6.2.4: advice that code cannot carry out. Only a program that fetches a URI and sees where it is redirected can learn this.
+- Sections 7, 7.1, 7.2, 7.3 and 7.5: advice that code cannot carry out. They ask applications which ports, bytes and file names to refuse and which secrets to keep out of a URI. What a URI package can do for them stands under sections 2.4 and 3.2.1.
+- Section 8: advice that code cannot carry out. It says that schemes are registered with IANA and asks for no action.
+- Appendix D.1: advice that code cannot carry out. It lists what the RFC added to the ones before it; the additions stand in the sections themselves.
+- Appendix D.2: obsolete. It translates the rule names of RFC 2396, which this RFC replaces, and tells what changed; the rules in force stand in the sections themselves.
