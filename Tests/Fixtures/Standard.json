@@ -72,7 +72,7 @@
       "tests": ["an IPvFuture literal holds its version and address", "a literal outside the grammar of IPvFuture is refused"]
     },
     {
-      "clauses": ["rule ls32", "rule h16"],
+      "clauses": ["rule IPv6address", "rule ls32", "rule h16"],
       "code": ["IETF.RFC.3986.URI.Host.init", "IETF.RFC.3986.URI.Host.ipv6Address"],
       "tests": ["an IPv6 address is written in one of the nine forms (section 3.2.2)", "other text in brackets is no IPv6 address (section 3.2.2)"]
     },
@@ -92,7 +92,7 @@
       "tests": ["a port may be empty", "a sign is no digit of a port", "a port that URI.Port cannot hold is seen, not dropped", "The four URIs of section 6.2.3 become one"]
     },
     {
-      "clauses": ["section 3.3", "rule path", "rule path-abempty", "rule path-absolute", "rule path-noscheme", "rule path-rootless"],
+      "clauses": ["section 3.3", "rule path", "rule path-abempty", "rule path-absolute", "rule path-empty", "rule path-noscheme", "rule path-rootless"],
       "code": ["IETF.RFC.3986.URI.init", "IETF.RFC.3986.URI.path", "IETF.RFC.3986.URI.Path.init", "IETF.RFC.3986.URI.settingPath"],
       "tests": ["each of the five path rules gives its path (section 3.3)", "A colon in the first segment of a path is no relative reference (sections 3.3 and 4.2)", "A path that section 3.3 forbids is written so that it reads back, or refused"]
     },
@@ -145,6 +145,11 @@
       "clauses": ["section 5.2.1"],
       "code": ["IETF.RFC.3986.URI.resolve"],
       "tests": ["A base has a scheme, and its fragment is dropped", "a base without a slash in its path gives way to the reference", "An empty authority is kept"]
+    },
+    {
+      "clauses": ["section 5.2.2"],
+      "code": ["IETF.RFC.3986.URI.resolve"],
+      "tests": ["Normal examples resolve as section 5.4.1 states", "Abnormal examples resolve as section 5.4.2 states", "A reference with a scheme has its dot segments removed"]
     },
     {
       "clauses": ["section 5.2.3"],
