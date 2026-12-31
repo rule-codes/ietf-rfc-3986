@@ -9,28 +9,28 @@
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Path.swift subscript index",
-    "digest": "d7ff81b09a4b6989-9f0baf2ce3c8f701",
+    "digest": "4f4c4cf7d3d373ca-c2d20d0ca48b031e",
     "claim": "precondition",
     "reason": "Collection fixes this subscript: it can neither fail nor return nothing for an index outside startIndex..<endIndex. The test 'an index outside the segments stops the program' holds the boundary.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Path.swift index arithmetic",
-    "digest": "4fce120c22adb404-9f0baf2ce3c8f701",
+    "digest": "906c32b3c2b94dbd-c2d20d0ca48b031e",
     "claim": "precondition",
     "reason": "Collection fixes index(after:): it can neither fail nor return nothing, and only an index before endIndex has a next one. The test 'an index outside the segments stops the program' holds it at the largest integer.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift subscript index",
-    "digest": "c2b97b7b5bec5882-67ac64da40cf7b11",
+    "digest": "b1cc51d8bd260c5f-a174fffd07c04b4e",
     "claim": "precondition",
     "reason": "Collection fixes this subscript: it can neither fail nor return nothing for an index outside startIndex..<endIndex. The test 'an index outside the parameters stops the program' holds the boundary.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift index arithmetic",
-    "digest": "017fccff7956444a-7fac513dd41ccc3b",
+    "digest": "55f78c2e84a22e0f-f44090d080e7c34b",
     "claim": "precondition",
     "reason": "Collection fixes index(after:): it can neither fail nor return nothing, and only an index before endIndex has a next one. The test 'an index outside the parameters stops the program' holds it at the largest integer.",
     "writer": 10113
@@ -44,119 +44,119 @@
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "80b4236a924c8d88-ae162309c1de92a6",
+    "digest": "e0250418304cd2cd-26840fbea5c1d1e2",
     "claim": "safe",
     "reason": "The loop condition index < bytes.endIndex holds here, and index starts at startIndex and is moved by index(after:) only. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "e06fbba248e58bb4-ae162309c1de92a6",
+    "digest": "2e7d7d56baa8d8a8-26840fbea5c1d1e2",
     "claim": "safe",
     "reason": "hiIndex is the index after index, and the condition hiIndex < bytes.endIndex stands around this read. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "24b057948bd5365a-ae162309c1de92a6",
+    "digest": "9b04ab9a38bfd232-26840fbea5c1d1e2",
     "claim": "safe",
     "reason": "loIndex is the index after hiIndex, and the condition loIndex < bytes.endIndex stands before this read in the same if. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.CharacterSet.swift percentDecode index",
-    "digest": "d794888f26d89aca-ae162309c1de92a6",
+    "digest": "c69aca21852b3bef-26840fbea5c1d1e2",
     "claim": "safe",
     "reason": "The loop condition index < bytes.endIndex holds here, for index has not moved since: the branch that moves it continues the loop. An iterator in place of the index made decoding 11 to 26% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.Grammar.swift write call",
-    "digest": "4a22491b2cd87562-70f9e5db81890ad9",
+    "digest": "f1531901b3d381b3-75f8baeeeed041ed",
     "claim": "safe",
     "reason": "The initializer needs a value below 0x80, and the mask & 0x7F in this call gives none above 0x7F. The closure percentEncode calls gets ASCII bytes only, so the mask changes none.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Path.swift init precondition",
-    "digest": "5ad57cbbce7368d3-5a21cef84b3b6998",
+    "digest": "64971e7d9deb934f-b7b567e75b5b355e",
     "claim": "precondition",
     "reason": "ExpressibleByArrayLiteral fixes this initializer, which can neither fail nor return nothing; a literal stands in the source, and text from elsewhere takes the initializer that throws. The test 'an array literal outside pchar stops the program' holds it.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift parameters index",
-    "digest": "a1a356be45785b8a-5da8dfc4ed383876",
+    "digest": "a1a356be45785b8a-bbfc9496275d530c",
     "claim": "safe",
     "reason": "The condition start < end stands around this read, and end is an index that firstIndex(of:) found in units[start...] or units.endIndex. The forms the tool proves, a rest that shrinks by slices, were 4 to 15% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift parameters index",
-    "digest": "7b65aff827b5bbde-5da8dfc4ed383876",
+    "digest": "7b65aff827b5bbde-bbfc9496275d530c",
     "claim": "safe",
     "reason": "equals was found by firstIndex(of:) in units[start..<end], so it lies from start to before end, and units is the UTF-8 view of text, with the same indices. The forms the tool proves, a rest that shrinks by slices, were 4 to 15% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift parameters range",
-    "digest": "f70a7e366e78fab9-5da8dfc4ed383876",
+    "digest": "f70a7e366e78fab9-bbfc9496275d530c",
     "claim": "safe",
     "reason": "equals was found by firstIndex(of:) in units[start..<end], so it is never before start. The forms the tool proves, a rest that shrinks by slices, were 4 to 15% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift parameters index",
-    "digest": "7af5050bd1a19a43-5da8dfc4ed383876",
+    "digest": "7af5050bd1a19a43-bbfc9496275d530c",
     "claim": "safe",
     "reason": "equals was found by firstIndex(of:) in units[start..<end], so the index after it is at most end, and end is at most units.endIndex; units is the UTF-8 view of text. The forms the tool proves, a rest that shrinks by slices, were 4 to 15% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift parameters range",
-    "digest": "da21b56c4b256b78-5da8dfc4ed383876",
+    "digest": "da21b56c4b256b78-bbfc9496275d530c",
     "claim": "safe",
     "reason": "equals was found by firstIndex(of:) in units[start..<end], so it lies before end and the index after it is at most end. The forms the tool proves, a rest that shrinks by slices, were 4 to 15% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift parameters index",
-    "digest": "9d97bfa15610bff0-5da8dfc4ed383876",
+    "digest": "9d97bfa15610bff0-bbfc9496275d530c",
     "claim": "safe",
     "reason": "The condition start < end stands around this read, and end is an index that firstIndex(of:) found in units[start...] or units.endIndex; units is the UTF-8 view of text. The forms the tool proves, a rest that shrinks by slices, were 4 to 15% slower.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift init call",
-    "digest": "042f16766fec4ac1-299749c99fe03ae6",
+    "digest": "9a5e4d88b0cf8299-15eb72c3544554a5",
     "claim": "precondition",
     "reason": "ExpressibleByArrayLiteral fixes this initializer, which can neither fail nor return nothing; a literal stands in the source, and text from elsewhere takes the initializer that throws. The test 'a literal of a query outside its rule stops the program' holds it.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift init call",
-    "digest": "8ad4ad0865a9cad1-6ffd0d21cd48aa0e",
+    "digest": "cf7b3055c1b3a458-faa1e40b1996dd07",
     "claim": "precondition",
     "reason": "ExpressibleByDictionaryLiteral fixes this initializer, which can neither fail nor return nothing; a literal stands in the source, and text from elsewhere takes the initializer that throws. The test 'a literal of a query outside its rule stops the program' holds it.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.Query.swift init precondition",
-    "digest": "c4250207617dffa9-d63e845f2e6c8aa2",
+    "digest": "2b3397d5c2f87e80-2bb36ba7f4cc8fd3",
     "claim": "precondition",
     "reason": "Only the array literal and the dictionary literal call this private initializer, and their protocols fix initializers that can neither fail nor return nothing. The test 'a literal of a query outside its rule stops the program' holds it.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.swift displayText unseen",
-    "digest": "44d4b3705a53fd3f-080ba3190548f3e6",
+    "digest": "44d4b3705a53fd3f-88974077b783f67e",
     "claim": "safe",
     "reason": "password is a slice of written, which Cache.parseURI cut from the text that Cache.init keeps as value, and text is a copy of value: its bounds are indices of text, in order.",
     "writer": 10113
   },
   {
     "place": "Sources/IETF RFC 3986/IETF.RFC.3986.URI.swift removeLastSegment unseen",
-    "digest": "f32384bc881c8f27-a8e65e03692b03c6",
+    "digest": "f32384bc881c8f27-8369dc218d612530",
     "claim": "safe",
     "reason": "The lower bound is an index that lastIndex(of:) found in output itself, or its startIndex, and the range runs to the end of output. A slash is one byte, so the index stands at a character's edge in UTF-8.",
     "writer": 10113
