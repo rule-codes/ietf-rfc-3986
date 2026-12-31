@@ -43,4 +43,7 @@
             buffer.append(Byte(bitPattern: IETF.RFC.`3986`.hexDigit(output.bitPattern & 0x0F)))
         }
     }
+
+    extension IETF.RFC.`3986`.PercentEncoded.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`3986`.PercentEncoded.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

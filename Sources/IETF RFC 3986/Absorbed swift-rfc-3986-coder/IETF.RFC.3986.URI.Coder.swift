@@ -90,4 +90,7 @@
             return true
         }
     }
+
+    extension IETF.RFC.`3986`.URI.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`3986`.URI.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif

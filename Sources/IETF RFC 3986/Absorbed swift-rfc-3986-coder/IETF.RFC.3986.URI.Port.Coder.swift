@@ -34,4 +34,7 @@
             buffer.append(utf8: String(output.value))
         }
     }
+
+    extension IETF.RFC.`3986`.URI.Port.Coder: Swift.Equatable where Input: Swift.Equatable, Buffer: Swift.Equatable {}
+    extension IETF.RFC.`3986`.URI.Port.Coder: Swift.Hashable where Input: Swift.Hashable, Buffer: Swift.Hashable {}
 #endif
