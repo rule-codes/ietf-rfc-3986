@@ -104,6 +104,7 @@ let package = Package(
             branch: "main",
             traits: ["Coder"]
         ),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -136,6 +137,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3986"),
                 .target(name: "IETF RFC 3986 Foundation Integration"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -151,6 +153,7 @@ let package = Package(
                 .product(name: "Parser", package: "parser", condition: .when(traits: ["Coder"])),
                 .product(name: "Serializer", package: "serializer", condition: .when(traits: ["Coder"])),
                 .product(name: "Binary", package: "binary", condition: .when(traits: ["Coder"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

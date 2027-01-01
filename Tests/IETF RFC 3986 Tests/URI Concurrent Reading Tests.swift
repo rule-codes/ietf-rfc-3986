@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import IETF_RFC_3986
@@ -5,7 +6,7 @@ import Testing
 enum `URI Concurrent Reading Tests` {}
 
 extension `URI Concurrent Reading Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Reading URI components concurrently` {
 
         struct Components: Equatable, Sendable {

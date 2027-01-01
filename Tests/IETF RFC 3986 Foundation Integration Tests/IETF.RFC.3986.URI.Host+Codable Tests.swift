@@ -2,9 +2,10 @@
     import Foundation
     import IETF_RFC_3986
     import IETF_RFC_3986_Foundation_Integration
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `IETF.RFC.3986.URI.Host+Codable Tests` {
 
         @Test
