@@ -58,12 +58,12 @@ extension `Reference Resolution Tests` {
             ("http:g", "http:g"),
         ]
 
-        @Test(arguments: normal)
+        @Test(.tags(.`section 5`, .`section 5.2`, .`section 5.2.2`, .`section 5.2.3`, .`section 5.4`, .`section 5.4.1`, .`section 6.1`), arguments: normal)
         func `Normal examples resolve as section 5.4.1 states`(reference: String, expected: String) throws {
             #expect(try IETF.RFC.`3986`.URI(Self.base).resolve(reference).value == expected)
         }
 
-        @Test(arguments: abnormal)
+        @Test(.tags(.`section 5`, .`section 5.2`, .`section 5.2.2`, .`section 5.4.2`), arguments: abnormal)
         func `Abnormal examples resolve as section 5.4.2 states`(reference: String, expected: String) throws {
             #expect(try IETF.RFC.`3986`.URI(Self.base).resolve(reference).value == expected)
         }
@@ -74,17 +74,17 @@ extension `Reference Resolution Tests` {
     @Suite
     struct `Merging and removing dot segments` {
 
-        @Test
+        @Test(.tags(.`section 5.2.3`))
         func `A relative path against an authority with an empty path gains a leading slash`() throws {
             #expect(try IETF.RFC.`3986`.URI("http://a").resolve("g").value == "http://a/g")
         }
 
-        @Test
+        @Test(.tags(.`section 5.2.2`))
         func `A reference with a scheme has its dot segments removed`() throws {
             #expect(try IETF.RFC.`3986`.URI("http://a/b").resolve("http://x/a/../b").value == "http://x/b")
         }
 
-        @Test
+        @Test(.tags(.`section 5.2.1`))
         func `An empty authority is kept`() throws {
             #expect(try IETF.RFC.`3986`.URI("file:///x/y").resolve("z").value == "file:///x/z")
         }

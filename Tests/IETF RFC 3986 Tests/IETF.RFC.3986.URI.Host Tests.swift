@@ -33,9 +33,12 @@ import Testing
         }
     }
 
-    @Test(arguments: [
-        ("[v1.fe80::a+en1]", "1", "fe80::a+en1"), ("[V7A.x]", "7a", "x"), ("[vF.a-._~!$&'()*+,;=:]", "f", "a-._~!$&'()*+,;=:"),
-    ])
+    @Test(
+        .tags(.`section 3.2.2`, .`rule IP-literal`, .`rule IPvFuture`, .`rule host`),
+        arguments: [
+            ("[v1.fe80::a+en1]", "1", "fe80::a+en1"), ("[V7A.x]", "7a", "x"), ("[vF.a-._~!$&'()*+,;=:]", "f", "a-._~!$&'()*+,;=:"),
+        ]
+    )
     func `an IPvFuture literal holds its version and address`(text: String, version: String, address: String) throws {
         let literal = try #require(try IETF.RFC.`3986`.URI.Host(text).ipvFuture)
         #expect(literal.versionFlag == version)
@@ -43,7 +46,7 @@ import Testing
         #expect(literal.description == "v\(version).\(address)")
     }
 
-    @Test(arguments: ["[v.a]", "[v1]", "[v1.]", "[vg.a]", "[v1.a%25b]", "[v1.a/b]", "[v1.a]b]"])
+    @Test(.tags(.`section 3.2.2`, .`rule IP-literal`, .`rule IPvFuture`, .`rule host`), arguments: ["[v.a]", "[v1]", "[v1.]", "[vg.a]", "[v1.a%25b]", "[v1.a/b]", "[v1.a]b]"])
     func `a literal outside the grammar of IPvFuture is refused`(text: String) {
         #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) {
             try IETF.RFC.`3986`.URI.Host(text)
@@ -62,7 +65,7 @@ import Testing
         #endif
     }
 
-    @Test(arguments: ["[fe80::1%25eth0]", "[fe80::1%eth0]", "[::1%25eth0]"])
+    @Test(.tags(.`section 3.2.2`, .`rule IP-literal`, .`rule host`), arguments: ["[fe80::1%25eth0]", "[fe80::1%eth0]", "[::1%25eth0]"])
     func `a zone identifier is refused on every address`(text: String) {
         #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) {
             try IETF.RFC.`3986`.URI.Host(text)

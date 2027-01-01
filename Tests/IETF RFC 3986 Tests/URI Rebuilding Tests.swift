@@ -24,7 +24,7 @@ extension `URI Rebuilding Tests` {
             return [parts.scheme, parts.authority, parts.pathText, parts.query, parts.fragment].map { $0.map(String.init) }
         }
 
-        @Test(arguments: texts)
+        @Test(.tags(.`section 5.3`, .`rule result`), arguments: texts)
         func `A URI rebuilt with its own parts, read again, has the same components`(text: String) throws {
             let uri = try IETF.RFC.`3986`.URI(text)
             let expected = try Self.parts(of: text)
@@ -48,7 +48,7 @@ extension `URI Rebuilding Tests` {
             #expect(try IETF.RFC.`3986`.URI("file:////x").normalized().value == "file:////x")
         }
 
-        @Test
+        @Test(.tags(.`section 3.3`, .`rule path`, .`rule path-abempty`, .`rule path-absolute`, .`rule path-empty`, .`rule path-noscheme`, .`rule path-rootless`))
         func `A path that section 3.3 forbids is written so that it reads back, or refused`() throws {
             let doubled = try IETF.RFC.`3986`.URI.Path("//a/b")
             #expect(try IETF.RFC.`3986`.URI("x:y").settingPath(doubled).value == "x:/.//a/b")
@@ -72,12 +72,12 @@ extension `URI Rebuilding Tests` {
             #expect(try IETF.RFC.`3986`.URI("a:/.//x").normalized().value == "a:/.//x")
         }
 
-        @Test(arguments: ["../a", "./a:b", "a/../b", "//h/a/../b"])
+        @Test(.tags(.`section 6.2.2.3`), arguments: ["../a", "./a:b", "a/../b", "//h/a/../b"])
         func `A relative reference keeps its dot segments`(reference: String) throws {
             #expect(try IETF.RFC.`3986`.URI(reference).normalized().value == reference)
         }
 
-        @Test
+        @Test(.tags(.`section 5.1`, .`section 5.2.1`))
         func `A base has a scheme, and its fragment is dropped`() throws {
             #expect(throws: IETF.RFC.`3986`.Error.self) {
                 try IETF.RFC.`3986`.URI("/a/b").resolve("c")
@@ -85,7 +85,7 @@ extension `URI Rebuilding Tests` {
             #expect(try IETF.RFC.`3986`.URI("http://a/b#f").resolve("").value == "http://a/b")
         }
 
-        @Test
+        @Test(.tags(.`section 6.2.2.2`))
         func `Percent-encodings are normalized in the userinfo, the host and the fragment`() throws {
             let uri = try IETF.RFC.`3986`.URI("http://%7e%3a@ex%41%c3%80/%7e#%7e%c3%80")
             #expect(uri.normalized().value == "http://~%3A@exa%C3%80/~#~%C3%80")
@@ -93,12 +93,15 @@ extension `URI Rebuilding Tests` {
             #expect(try IETF.RFC.`3986`.URI.Host("Ex%c3%80") == .registeredName("ex%C3%80"))
         }
 
-        @Test(arguments: ["http://example.com", "http://example.com/", "http://example.com:/", "http://example.com:80/"])
+        @Test(
+            .tags(.`section 3.2`, .`section 3.2.3`, .`section 6.2.3`, .`rule authority`, .`rule port`),
+            arguments: ["http://example.com", "http://example.com/", "http://example.com:/", "http://example.com:80/"]
+        )
         func `The four URIs of section 6.2.3 become one`(text: String) throws {
             #expect(try IETF.RFC.`3986`.URI(text).normalized().value == "http://example.com/")
         }
 
-        @Test
+        @Test(.tags(.`section 6.2.3`))
         func `Every scheme drops its default port and gains the path of an authority`() throws {
             #expect(try IETF.RFC.`3986`.URI("ws://h:80").normalized().value == "ws://h/")
             #expect(try IETF.RFC.`3986`.URI("wss://h:443").normalized().value == "wss://h/")

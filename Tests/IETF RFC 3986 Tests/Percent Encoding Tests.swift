@@ -26,7 +26,7 @@ extension `Percent Encoding Tests` {
             #expect(text.contains("%23"))
         }
 
-        @Test
+        @Test(.tags(.`section 2.3`, .`rule unreserved`))
         func `Unreserved characters are left alone`() {
             let unreserved = "hello-world_123.test~abc"
             let encoded = IETF.RFC.`3986`.percentEncode(Array(unreserved.utf8))
@@ -78,7 +78,7 @@ extension `Percent Encoding Tests` {
     @Suite
     struct `Percent-decoding bytes` {
 
-        @Test
+        @Test(.tags(.`section 2.1`, .`rule pct-encoded`))
         func `Decoding a percent-encoded sequence`() {
             let decoded = IETF.RFC.`3986`.percentDecode(Array("hello%20world%3Ftest".utf8))
 
@@ -141,7 +141,7 @@ extension `Percent Encoding Tests` {
     @Suite
     struct `Normalizing percent-encoding` {
 
-        @Test
+        @Test(.tags(.`section 2.1`, .`rule pct-encoded`))
         func `Hex digits are uppercased`() {
             #expect(IETF.RFC.`3986`.normalizePercentEncoding("hello%2fworld") == "hello%2Fworld")
         }
@@ -151,7 +151,7 @@ extension `Percent Encoding Tests` {
             #expect(IETF.RFC.`3986`.normalizePercentEncoding(text) == text)
         }
 
-        @Test
+        @Test(.tags(.`section 2.1`, .`rule pct-encoded`))
         func `Every byte is written with two uppercase hex digits`() {
             for byte in UInt8.min...UInt8.max {
                 let digits = String(byte, radix: 16, uppercase: true)
@@ -159,7 +159,7 @@ extension `Percent Encoding Tests` {
             }
         }
 
-        @Test
+        @Test(.tags(.`section 2.3`, .`rule unreserved`))
         func `Encoded unreserved characters are decoded`() {
             #expect(IETF.RFC.`3986`.normalizePercentEncoding("hello%2Dworld") == "hello-world")
         }

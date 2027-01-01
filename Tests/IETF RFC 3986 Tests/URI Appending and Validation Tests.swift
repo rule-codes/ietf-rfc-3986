@@ -8,7 +8,7 @@ extension `URI Appending and Validation Tests` {
     @Suite
     struct `Appending to a URI` {
 
-        @Test
+        @Test(.tags(.`section 2.4`))
         func `Appending a path component percent-encodes structural characters`() throws {
             let base = try IETF.RFC.`3986`.URI("https://example.com/api")
             let appended = base.appendingPathComponent("../../etc/passwd?x=1#y")
@@ -19,7 +19,7 @@ extension `URI Appending and Validation Tests` {
             #expect(appended.fragment == nil)
         }
 
-        @Test
+        @Test(.tags(.`section 2.4`))
         func `Appending a query item percent-encodes structural characters in the value`() throws {
             let base = try IETF.RFC.`3986`.URI("https://example.com/path")
             let appended = base.appendingQueryItem(name: "a", value: "1&admin=true#frag")

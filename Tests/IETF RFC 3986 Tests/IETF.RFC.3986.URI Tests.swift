@@ -8,7 +8,7 @@ import Testing
 
 @Suite struct `IETF.RFC.3986.URI Tests` {
 
-    @Test func `a URI compares with text on either side, and hashes by its text`() throws {
+    @Test(.tags(.`section 6.2.1`)) func `a URI compares with text on either side, and hashes by its text`() throws {
         let uri = try IETF.RFC.`3986`.URI("https://example.com/a")
         let text = "https://example.com/a"
         #expect(text == uri)
@@ -50,7 +50,7 @@ import Testing
         #expect(IETF.RFC.`3986`.URI(unchecked: "/a b").path == .empty)
     }
 
-    @Test func `a base without a slash in its path gives way to the reference`() throws {
+    @Test(.tags(.`section 5.2.1`, .`section 5.2.3`)) func `a base without a slash in its path gives way to the reference`() throws {
         #expect(try IETF.RFC.`3986`.URI("a:b").resolve("c").value == "a:c")
     }
 

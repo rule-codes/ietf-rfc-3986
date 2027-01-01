@@ -3,7 +3,7 @@ import Testing
 
 @Suite struct `IETF.RFC.3986.URI.Grammar Tests` {
 
-    @Test(arguments: ["http://example.com:/", "http://example.com:"])
+    @Test(.tags(.`section 3.2.3`, .`rule port`), arguments: ["http://example.com:/", "http://example.com:"])
     func `a port may be empty`(text: String) throws {
         let uri = try IETF.RFC.`3986`.URI(text)
         #expect(uri.host == .registeredName("example.com"))
@@ -13,12 +13,12 @@ import Testing
         #expect(!uri.normalized().value.hasSuffix(":"))
     }
 
-    @Test func `a sign is no digit of a port`() {
+    @Test(.tags(.`section 3.2.3`, .`rule port`)) func `a sign is no digit of a port`() {
         #expect(throws: IETF.RFC.`3986`.Error.self) { try IETF.RFC.`3986`.URI("http://h:+80/") }
         #expect(throws: IETF.RFC.`3986`.URI.Authority.Error.invalidPort("+80")) { try IETF.RFC.`3986`.URI.Authority("h:+80") }
     }
 
-    @Test func `a port that URI.Port cannot hold is seen, not dropped`() throws {
+    @Test(.tags(.`section 3.2.3`, .`rule port`)) func `a port that URI.Port cannot hold is seen, not dropped`() throws {
         let uri = try IETF.RFC.`3986`.URI("http://h:65536/a")
         #expect(uri.port == nil)
         #expect(uri.unheldPort == "65536")
@@ -35,13 +35,13 @@ import Testing
         }
     }
 
-    @Test(arguments: ["a%zz", "a%2", "%"])
+    @Test(.tags(.`rule reg-name`), arguments: ["a%zz", "a%2", "%"])
     func `a registered name holds full percent-encodings`(name: String) {
         #expect(throws: IETF.RFC.`3986`.URI.Host.Error.self) { try IETF.RFC.`3986`.URI.Host(name) }
         #expect(throws: IETF.RFC.`3986`.Error.self) { try IETF.RFC.`3986`.URI("http://" + name + "/") }
     }
 
-    @Test func `an empty host and no authority are two answers`() throws {
+    @Test(.tags(.`rule reg-name`)) func `an empty host and no authority are two answers`() throws {
         #expect(try IETF.RFC.`3986`.URI("file:///etc/hosts").host == .registeredName(""))
         #expect(try IETF.RFC.`3986`.URI("file:///etc/hosts").writtenHost?.text.isEmpty == true)
         #expect(try IETF.RFC.`3986`.URI("mailto:John.Doe@example.com").host == nil)
@@ -55,7 +55,7 @@ import Testing
         }
     }
 
-    @Test(arguments: ["a b", "a^b", "a[b", "a]b", "%zz", "a%2"])
+    @Test(.tags(.`section 3.4`, .`section 3.5`, .`rule fragment`, .`rule query`), arguments: ["a b", "a^b", "a[b", "a]b", "%zz", "a%2"])
     func `a query and a fragment refuse text outside their rules`(text: String) {
         #expect(throws: IETF.RFC.`3986`.URI.Query.Error.self) { try IETF.RFC.`3986`.URI.Query(text) }
         #expect(throws: IETF.RFC.`3986`.URI.Fragment.Error.self) { try IETF.RFC.`3986`.URI.Fragment(text) }

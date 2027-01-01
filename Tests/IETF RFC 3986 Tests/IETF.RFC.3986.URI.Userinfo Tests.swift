@@ -29,7 +29,7 @@ import Testing
         }
     }
 
-    @Test func `a bad escape is refused, and an empty password is none`() {
+    @Test(.tags(.`rule userinfo`)) func `a bad escape is refused, and an empty password is none`() {
         #expect(throws: IETF.RFC.`3986`.URI.Userinfo.Error.invalidPercentEncoding("a%zz", reason: "Invalid hex digits after '%'")) {
             try IETF.RFC.`3986`.URI.Userinfo("a%zz")
         }

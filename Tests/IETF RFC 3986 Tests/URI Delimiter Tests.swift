@@ -8,13 +8,16 @@ extension `URI Delimiter Tests` {
     @Suite
     struct `URI delimiters` {
 
-        @Test(arguments: [
-            ("/a?b?c", "/a", "b?c"),
-            ("/a??", "/a", "?"),
-            ("/nl/apps?q=wat?", "/nl/apps", "q=wat?"),
-            ("/nl/statute?q=a?b", "/nl/statute", "q=a?b"),
-            ("a?b:c?d", "a", "b:c?d"),
-        ])
+        @Test(
+            .tags(.`section 3.4`, .`rule query`),
+            arguments: [
+                ("/a?b?c", "/a", "b?c"),
+                ("/a??", "/a", "?"),
+                ("/nl/apps?q=wat?", "/nl/apps", "q=wat?"),
+                ("/nl/statute?q=a?b", "/nl/statute", "q=a?b"),
+                ("a?b:c?d", "a", "b:c?d"),
+            ]
+        )
         func `The query starts at the first question mark`(
             input: String,
             expectedPath: String,
@@ -52,7 +55,7 @@ extension `URI Delimiter Tests` {
             #expect(uri.pathAndQuery == "/a?b?c")
         }
 
-        @Test
+        @Test(.tags(.`section 3.2`, .`rule authority`))
         func `A question mark ends the authority and starts the query`() throws {
             let uri = try IETF.RFC.`3986`.URI("https://example.com?a?b")
             #expect(uri.host == .registeredName("example.com"))
@@ -60,11 +63,14 @@ extension `URI Delimiter Tests` {
             #expect(uri.query?.description == "a?b")
         }
 
-        @Test(arguments: [
-            ("/a#b?c", "/a", "b?c"),
-            ("#b?c", "", "b?c"),
-            ("#?", "", "?"),
-        ])
+        @Test(
+            .tags(.`section 3.5`, .`rule fragment`),
+            arguments: [
+                ("/a#b?c", "/a", "b?c"),
+                ("#b?c", "", "b?c"),
+                ("#?", "", "?"),
+            ]
+        )
         func `A question mark after the first hash is in the fragment and starts no query`(
             input: String,
             expectedPath: String,
@@ -76,14 +82,14 @@ extension `URI Delimiter Tests` {
             #expect(uri.fragment?.value == expectedFragment)
         }
 
-        @Test
+        @Test(.tags(.`section 3.4`, .`rule query`))
         func `A query ends at the first hash`() throws {
             let uri = try IETF.RFC.`3986`.URI("/a?b?c#d")
             #expect(uri.query?.description == "b?c")
             #expect(uri.fragment?.value == "d")
         }
 
-        @Test(arguments: ["/a#b#c", "/a?b#c#d", "#b#c", "https://example.com/a?b#c#d"])
+        @Test(.tags(.`section 3.5`, .`rule fragment`), arguments: ["/a#b#c", "/a?b#c#d", "#b#c", "https://example.com/a?b#c#d"])
         func `The fragment grammar refuses a second hash`(input: String) {
             #expect(!IETF.RFC.`3986`.isValidURI(input))
             #expect(throws: IETF.RFC.`3986`.Error.invalidURI(input)) {
@@ -120,12 +126,15 @@ extension `URI Delimiter Tests` {
             #expect(uri.userinfo == nil)
         }
 
-        @Test(arguments: [
-            ("https://u@h/a?b://v@w", "u"),
-            ("https://u:p@h#b://v@w", "u:p"),
-            ("//u@h/a", "u"),
-            ("//u:p@h/a", "u:p"),
-        ])
+        @Test(
+            .tags(.`section 3.2.1`),
+            arguments: [
+                ("https://u@h/a?b://v@w", "u"),
+                ("https://u:p@h#b://v@w", "u:p"),
+                ("//u@h/a", "u"),
+                ("//u:p@h/a", "u:p"),
+            ]
+        )
         func `Userinfo comes from the authority`(input: String, expected: String) throws {
             let uri = try IETF.RFC.`3986`.URI(input)
             #expect(uri.host == .registeredName("h"))

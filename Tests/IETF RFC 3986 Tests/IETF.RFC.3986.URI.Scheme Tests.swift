@@ -22,7 +22,7 @@ import Testing
         #expect(scheme.defaultPort?.value == port)
     }
 
-    @Test func `schemes are ordered by name, and a raw value that is none gives nil`() {
+    @Test(.tags(.`section 3.1`, .`rule scheme`)) func `schemes are ordered by name, and a raw value that is none gives nil`() {
         #expect([IETF.RFC.`3986`.URI.Scheme.ws, .ftp, .http].sorted() == [.ftp, .http, .ws])
         #expect(IETF.RFC.`3986`.URI.Scheme(rawValue: "HTTP") == .http)
         #expect(IETF.RFC.`3986`.URI.Scheme(rawValue: "1a") == nil)
@@ -37,7 +37,7 @@ import Testing
         }
     }
 
-    @Test func `an empty scheme and a byte outside the rule are refused by name`() {
+    @Test(.tags(.`section 3.1`, .`rule scheme`)) func `an empty scheme and a byte outside the rule are refused by name`() {
         #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.empty) { try IETF.RFC.`3986`.URI.Scheme("") }
         #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.invalidStart("é", byte: Byte(bitPattern: 0xC3))) { try IETF.RFC.`3986`.URI.Scheme("é") }
         #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.invalidCharacter("a_é", byte: Byte(bitPattern: 0x5F), reason: "Only letters, digits, +, -, . allowed")) {

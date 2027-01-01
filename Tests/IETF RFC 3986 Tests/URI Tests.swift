@@ -58,7 +58,7 @@ extension `URI Tests` {
             #expect(uri.value.isEmpty)
         }
 
-        @Test
+        @Test(.tags(.`section 2`))
         func `Invalid URI - non-ASCII characters`() {
 
             #expect(!IETF.RFC.`3986`.isValidURI("https://example.com/寿司"))
@@ -147,6 +147,7 @@ extension `URI Tests` {
         }
 
         @Test(
+            .tags(.`section 6.2.2`, .`section 6.2.2.1`, .`section 6.2.2.2`, .`section 6.2.2.3`),
             arguments: [
                 ("http://example.com", "http://example.com/"),
                 ("http://a.example/%7Ealice", "http://a.example/~alice"),
@@ -194,7 +195,7 @@ extension `URI Tests` {
             #expect(normalized.value.contains(":8080"))
         }
 
-        @Test
+        @Test(.tags(.`section 6.2.2.3`))
         func `Remove dot segments from path`() throws {
             let string = "https://example.com/a/b/c/./../../g"
             let uri = try IETF.RFC.`3986`.URI(string)
@@ -225,7 +226,7 @@ extension `URI Tests` {
     @Suite
     struct `URI Component Parsing` {
 
-        @Test
+        @Test(.tags(.`section 3.1`, .`rule scheme`))
         func `Parse scheme`() throws {
             let string = "https://example.com"
             let uri = try IETF.RFC.`3986`.URI(string)

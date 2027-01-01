@@ -183,7 +183,7 @@ extension `Character Sets Tests` {
             #expect(resolved.value == "http://a/g")
         }
 
-        @Test
+        @Test(.tags(.`section 4.1`, .`rule URI-reference`))
         func `Check if URI is relative`() throws {
             let string = "https://example.com/path"
             let absoluteURI = try IETF.RFC.`3986`.URI(string)

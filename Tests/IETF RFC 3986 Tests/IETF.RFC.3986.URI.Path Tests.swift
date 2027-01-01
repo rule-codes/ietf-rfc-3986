@@ -13,7 +13,7 @@ import Testing
         #expect(unrooted.root == .unrooted)
     }
 
-    @Test func `a segment holds pchar and full percent-encodings only`() {
+    @Test(.tags(.`rule pchar`, .`rule segment`, .`rule segment-nz`, .`rule segment-nz-nc`)) func `a segment holds pchar and full percent-encodings only`() {
         #expect(throws: IETF.RFC.`3986`.URI.Path.Error.segmentContainsSeparator("a/b")) {
             try IETF.RFC.`3986`.URI.Path(segments: ["a/b"])
         }
@@ -72,12 +72,15 @@ import Testing
         }
     }
 
-    @Test(arguments: [
-        ("", ""), ("/", "/"), ("/a/b", "/a/b"), ("/a//b/", "/a//b/"), ("/.a/b../...", "/.a/b../..."),
-        ("/a/b/c/./../../g", "/a/g"), ("mid/content=5/../6", "mid/6"), (".", ""), ("..", ""), ("../a", "a"),
-        ("./a", "a"), ("/.", "/"), ("/..", "/"), ("/a/.", "/a/"), ("/a/..", "/"), ("/a/../..", "/"),
-        ("a/..", "/"), ("/../a", "/a"), ("//..//a", "//a"),
-    ])
+    @Test(
+        .tags(.`section 5.2.4`),
+        arguments: [
+            ("", ""), ("/", "/"), ("/a/b", "/a/b"), ("/a//b/", "/a//b/"), ("/.a/b../...", "/.a/b../..."),
+            ("/a/b/c/./../../g", "/a/g"), ("mid/content=5/../6", "mid/6"), (".", ""), ("..", ""), ("../a", "a"),
+            ("./a", "a"), ("/.", "/"), ("/..", "/"), ("/a/.", "/a/"), ("/a/..", "/"), ("/a/../..", "/"),
+            ("a/..", "/"), ("/../a", "/a"), ("//..//a", "//a"),
+        ]
+    )
     func `path text loses its dot segments`(path: String, expected: String) throws {
         #expect(try IETF.RFC.`3986`.removeDotSegments(fromPath: path) == expected)
     }
@@ -95,7 +98,7 @@ import Testing
         #expect(try IETF.RFC.`3986`.removeDotSegments(from: IETF.RFC.`3986`.URI.Path("/..")).description == "/")
     }
 
-    @Test(arguments: [("/.../a", "/.../a"), ("/a/..../b/..", "/a/..../"), ("/.a/./b.", "/.a/b."), ("/a//../b", "/a/b")])
+    @Test(.tags(.`section 5.2.4`), arguments: [("/.../a", "/.../a"), ("/a/..../b/..", "/a/..../"), ("/.a/./b.", "/.a/b."), ("/a//../b", "/a/b")])
     func `only one or two dots alone are a dot segment`(path: String, expected: String) throws {
         #expect(try IETF.RFC.`3986`.removeDotSegments(fromPath: path) == expected)
     }
