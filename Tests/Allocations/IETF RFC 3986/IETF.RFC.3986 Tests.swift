@@ -21,7 +21,7 @@
 
         static let absolute = URI(unchecked: "http://0.0.0.0/a")
 
-        static func utf8(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPattern:)) }
+        static func utf8(_ text: String) -> [Byte] { [Byte](utf8: text) }
 
         @Test
         func `IETF.RFC.3986.CharacterSet.symmetricDifference(_:) builds a new set`() {
@@ -33,14 +33,14 @@
 
         @Test
         func `IETF.RFC.3986.URI.init(unchecked:) parses the text into its cache`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 2) { Benchmark.consume(URI(unchecked: "a")) }
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 1) { Benchmark.consume(URI(unchecked: "a")) }
         }
 
         @Test
         func `IETF.RFC.3986.URI.Absolute.init(_:) parses the text`() {
             // CEILING: parsing builds the cache of the URI it checks.
-            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_:)", expected: 2) {
+            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_:)", expected: 1) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try URI.Absolute(Self.uri))
                 } catch {
@@ -51,20 +51,20 @@
 
         @Test
         func `IETF.RFC.3986.URI.normalized() builds a new URI`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.normalized()", expected: 2) { Benchmark.consume(Self.uri.normalized()) }
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.normalized()", expected: 1) { Benchmark.consume(Self.uri.normalized()) }
         }
 
         @Test
         func `IETF.RFC.3986.URI.normalizePercentEncoding() builds a new URI`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.normalizePercentEncoding()", expected: 2) { Benchmark.consume(Self.uri.normalizePercentEncoding()) }
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.normalizePercentEncoding()", expected: 1) { Benchmark.consume(Self.uri.normalizePercentEncoding()) }
         }
 
         @Test
         func `IETF.RFC.3986.URI.resolve(_:) builds the resolved URI`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.resolve(_:)", expected: 2) {
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.resolve(_:)", expected: 1) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try Self.uri.resolve(Self.uri))
                 } catch {
@@ -75,8 +75,8 @@
 
         @Test
         func `IETF.RFC.3986.URI./(_:_:) appends a segment and builds a new URI`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI./(_:_:)", expected: 2) {
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI./(_:_:)", expected: 1) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try Self.uri / Self.uri)
                 } catch {
@@ -86,9 +86,15 @@
         }
 
         @Test
+        func `IETF.RFC.3986.URI.path builds its segments when asked`() {
+            // CEILING: the path keeps the array of its segments, built on each read.
+            Self.record("IETF.RFC.`3986`.URI.path", expected: 1) { Benchmark.consume(Self.absolute.path) }
+        }
+
+        @Test
         func `IETF.RFC.3986.URI.debugDescription writes the text`() {
-            // CEILING: the description interpolates the text into a new string.
-            Self.record("IETF.RFC.`3986`.URI.debugDescription", expected: 3) { Benchmark.consume(Self.uri.debugDescription) }
+            // CEILING: the description builds the path's segments and interpolates the text into a new string.
+            Self.record("IETF.RFC.`3986`.URI.debugDescription", expected: 4) { Benchmark.consume(Self.uri.debugDescription) }
         }
 
         @Test
@@ -171,7 +177,7 @@
         @Test
         func `IETF.RFC.3986.URI.init(scheme:authority:path:query:fragment:) builds the URI`() {
             // CEILING: the URI keeps its text of 16 bytes, a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.init(scheme:authority:path:query:fragment:)", expected: 3) {
+            Self.record("IETF.RFC.`3986`.URI.init(scheme:authority:path:query:fragment:)", expected: 2) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try URI(scheme: .http, authority: URI.Authority(host: Self.host), path: Self.path))
                 } catch {
@@ -195,7 +201,7 @@
         @Test
         func `IETF.RFC.3986.URI.resolve(_:) resolves an absolute reference`() {
             // CEILING: the URI keeps its text of 16 bytes, a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.resolve(_: IETF.RFC.`3986`.URI)", expected: 3) {
+            Self.record("IETF.RFC.`3986`.URI.resolve(_: IETF.RFC.`3986`.URI)", expected: 2) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try Self.absolute.resolve(Self.absolute))
                 } catch {
@@ -207,7 +213,7 @@
         @Test
         func `IETF.RFC.3986.URI.settingPath(_:) builds a new URI`() {
             // CEILING: the URI keeps its text of 16 bytes, a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.settingPath(_:)", expected: 3) {
+            Self.record("IETF.RFC.`3986`.URI.settingPath(_:)", expected: 2) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try Self.absolute.settingPath(Self.path))
                 } catch {
@@ -218,8 +224,8 @@
 
         @Test
         func `IETF.RFC.3986.URI.settingQuery(_:) builds a new URI`() {
-            // CEILING: the URI keeps its text, a cache object and the arrays of its path segments and query parameters.
-            Self.record("IETF.RFC.`3986`.URI.settingQuery(_:)", expected: 4) {
+            // CEILING: the URI keeps its text and a cache object.
+            Self.record("IETF.RFC.`3986`.URI.settingQuery(_:)", expected: 2) {
                 Benchmark.consume(Self.absolute.settingQuery(Self.query))
             }
         }
@@ -396,8 +402,8 @@
 
         @Test
         func `IETF.RFC.3986.URI.init(_:) parses the text into its cache`() {
-            // CEILING: the URI keeps a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.init(_:)", expected: 2) {
+            // CEILING: the URI keeps a cache object.
+            Self.record("IETF.RFC.`3986`.URI.init(_:)", expected: 1) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try URI("a"))
                 } catch {
@@ -408,8 +414,8 @@
 
         @Test
         func `IETF.RFC.3986.URI.Absolute.init(_: some StringProtocol) refuses a relative text`() {
-            // CEILING: parsing builds the URI's cache and segments, and the error keeps its message.
-            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_: some StringProtocol)", expected: 3) {
+            // CEILING: parsing builds the URI's cache, and the error keeps its message.
+            Self.record("IETF.RFC.`3986`.URI.Absolute.init(_: some StringProtocol)", expected: 2) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try URI.Absolute("a"))
                 } catch {
@@ -468,8 +474,8 @@
 
         @Test
         func `IETF.RFC.3986.URI.resolve(_: some StringProtocol) builds the resolved URI`() {
-            // CEILING: the URI keeps its text, a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.resolve(_: some StringProtocol)", expected: 3) {
+            // CEILING: the URI keeps its text and a cache object.
+            Self.record("IETF.RFC.`3986`.URI.resolve(_: some StringProtocol)", expected: 2) {
                 do throws(IETF.RFC.`3986`.Error) {
                     Benchmark.consume(try Self.absolute.resolve("a"))
                 } catch {
@@ -480,16 +486,16 @@
 
         @Test
         func `IETF.RFC.3986.URI.appendingPathComponent(_:) builds a new URI`() {
-            // CEILING: the URI keeps its text, a cache object and the array of its path segments.
-            Self.record("IETF.RFC.`3986`.URI.appendingPathComponent(_:)", expected: 3) {
+            // CEILING: the URI keeps its text and a cache object.
+            Self.record("IETF.RFC.`3986`.URI.appendingPathComponent(_:)", expected: 2) {
                 Benchmark.consume(Self.absolute.appendingPathComponent("a"))
             }
         }
 
         @Test
         func `IETF.RFC.3986.URI.appendingQueryItem(name:value:) builds a new URI`() {
-            // CEILING: the URI keeps its text, a cache object and the arrays of its path segments and query parameters.
-            Self.record("IETF.RFC.`3986`.URI.appendingQueryItem(name:value:)", expected: 4) {
+            // CEILING: the URI keeps its text and a cache object.
+            Self.record("IETF.RFC.`3986`.URI.appendingQueryItem(name:value:)", expected: 2) {
                 Benchmark.consume(Self.absolute.appendingQueryItem(name: "a", value: "a"))
             }
         }
@@ -503,9 +509,9 @@
         }
 
         @Test
-        func `IETF.RFC.3986.URI.init(unchecked:) keeps a long path as its segments only`() {
-            // CEILING: the URI keeps a cache object, the array of its path segments and the one long segment.
-            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 3) {
+        func `IETF.RFC.3986.URI.init(unchecked:) keeps a long path as its text only`() {
+            // CEILING: the URI keeps a cache object and reads no part of the path.
+            Self.record("IETF.RFC.`3986`.URI.init(unchecked:)", expected: 1) {
                 Benchmark.consume(URI(unchecked: "a:aaaaaaaaaaaaaaaa/a"))
             }
         }

@@ -218,10 +218,21 @@ extension IETF.RFC.`3986`.URI {
     }
 
     public var pathAndQuery: String {
-        if let uriQuery = query {
-            return "\(path.description)?\(uriQuery.description)"
+        let components = cache.components
+        var path = components.pathText
+        if !IETF.RFC.`3986`.Grammar.isGrammarValid(
+            path.utf8,
+            allowedRawByte: { IETF.RFC.`3986`.Grammar.isPchar($0) || $0 == 0x2F }
+        ) {
+            path = ""
         }
-        return path.description
+        guard let query = components.query,
+            IETF.RFC.`3986`.Grammar.isGrammarValid(
+                query.utf8,
+                allowedRawByte: IETF.RFC.`3986`.Grammar.isQueryOrFragmentChar
+            )
+        else { return String(path) }
+        return "\(path)?\(query)"
     }
 }
 
@@ -514,6 +525,7 @@ extension IETF.RFC.`3986`.URI: CustomDebugStringConvertible {
         if let port {
             parts.append("port: \(port)")
         }
+        let path = self.path
         if !path.isEmpty {
             parts.append("path: \(path)")
         }
@@ -625,7 +637,7 @@ extension IETF.RFC.`3986` {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: value.description.utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(bitPatterns: value.description.utf8)
         }
     }
 #endif

@@ -15,6 +15,7 @@ extension IETF.RFC.`3986`.URI {
                 throw IETF.RFC.`3986`.URI.Canonicalization.refusal(ofPort: unheld)
             }
 
+            let path = self.path
             if !path.isAbsolute, !path.isEmpty {
                 throw .path(.unrooted(path.description))
             }

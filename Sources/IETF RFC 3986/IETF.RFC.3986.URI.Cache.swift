@@ -4,14 +4,6 @@ extension IETF.RFC.`3986`.URI {
         let value: String
         let components: ParsedComponents
 
-        let scheme: Scheme?
-        let userinfo: Userinfo?
-        let host: Host?
-        let port: Port?
-        let path: Path
-        let query: Query?
-        let fragment: Fragment?
-
         convenience init(value: String) {
             self.init(value: value, components: Self.parseURI(value))
         }
@@ -19,15 +11,19 @@ extension IETF.RFC.`3986`.URI {
         init(value: String, components: ParsedComponents) {
             self.value = value
             self.components = components
-            self.scheme = Self.parsed(components.scheme) { try Scheme($0) }
-            self.userinfo = Self.parsed(components.userinfo) { try Userinfo($0) }
-            self.host = components.host ?? Self.parsed(components.hostText) { try Host($0) }
-            self.port = components.portText.flatMap { UInt16($0) }.map { Port($0) }
-            self.path = Self.parsed(components.pathText) { try Path($0) } ?? .empty
-            self.query = Self.parsed(components.query) { try Query($0) }
-            self.fragment = Self.parsed(components.fragment) { try Fragment($0) }
         }
     }
+}
+
+extension IETF.RFC.`3986`.URI.Cache {
+
+    var scheme: IETF.RFC.`3986`.URI.Scheme? { Self.parsed(components.scheme) { try IETF.RFC.`3986`.URI.Scheme($0) } }
+    var userinfo: IETF.RFC.`3986`.URI.Userinfo? { Self.parsed(components.userinfo) { try IETF.RFC.`3986`.URI.Userinfo($0) } }
+    var host: IETF.RFC.`3986`.URI.Host? { components.host ?? Self.parsed(components.hostText) { try IETF.RFC.`3986`.URI.Host($0) } }
+    var port: IETF.RFC.`3986`.URI.Port? { components.portText.flatMap { UInt16($0) }.map { IETF.RFC.`3986`.URI.Port($0) } }
+    var path: IETF.RFC.`3986`.URI.Path { Self.parsed(components.pathText) { try IETF.RFC.`3986`.URI.Path($0) } ?? .empty }
+    var query: IETF.RFC.`3986`.URI.Query? { Self.parsed(components.query) { try IETF.RFC.`3986`.URI.Query($0) } }
+    var fragment: IETF.RFC.`3986`.URI.Fragment? { Self.parsed(components.fragment) { try IETF.RFC.`3986`.URI.Fragment($0) } }
 }
 
 extension IETF.RFC.`3986`.URI.Cache {

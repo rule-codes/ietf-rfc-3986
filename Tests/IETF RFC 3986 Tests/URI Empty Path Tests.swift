@@ -30,6 +30,13 @@ import Testing
         #expect(try IETF.RFC.`3986`.URI("#f").pathAndQuery.isEmpty)
     }
 
+    @Test(arguments: [
+        ("http://a/b c?q", "?q"), ("http://a/b?q q", "/b"), ("http://a/%2?%zz", ""), ("http://a/b/?", "/b/?"), ("a//b??#f", "a//b??"),
+    ])
+    func `path and query leaves out a part of unchecked text that is not valid`(text: String, expected: String) {
+        #expect(IETF.RFC.`3986`.URI(unchecked: text).pathAndQuery == expected)
+    }
+
     @Test func `setting the empty path removes the path`() throws {
         let uri = try IETF.RFC.`3986`.URI("https://example.com/a?q#f")
         #expect(try uri.settingPath(.empty).value == "https://example.com?q#f")
