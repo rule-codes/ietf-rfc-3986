@@ -24,25 +24,25 @@ import Testing
 
     @Test func `the first byte outside ASCII is refused`() {
         #expect(throws: IETF.RFC.`3986`.URI.Port.Error.invalidCharacter("8é", byte: Byte(bitPattern: 0xC3))) {
-            try IETF.RFC.`3986`.URI.Port(ascii: [0x38, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
+            try IETF.RFC.`3986`.URI.Port(ascii: [Byte](bitPatterns: [0x38, 0xC3, 0xA9]))
         }
     }
 
     @Test(arguments: [("0", 0), ("0080", 80), ("65535", 65535)] as [(String, UInt16)])
     func `a port is read from its digits, up to the largest number`(text: String, value: UInt16) throws {
-        #expect(try IETF.RFC.`3986`.URI.Port(ascii: text.utf8.map(Byte.init(bitPattern:))).value == value)
+        #expect(try IETF.RFC.`3986`.URI.Port(ascii: [Byte](utf8: text)).value == value)
     }
 
     @Test(arguments: ["65536", "65540", "99999", "655360"])
     func `a number past sixteen bits is refused`(text: String) {
         #expect(throws: IETF.RFC.`3986`.URI.Port.Error.overflow(text)) {
-            try IETF.RFC.`3986`.URI.Port(ascii: text.utf8.map(Byte.init(bitPattern:)))
+            try IETF.RFC.`3986`.URI.Port(ascii: [Byte](utf8: text))
         }
     }
 
     @Test func `the first byte that is no digit is named`() {
         #expect(throws: IETF.RFC.`3986`.URI.Port.Error.invalidCharacter("8a", byte: Byte(bitPattern: 0x61))) {
-            try IETF.RFC.`3986`.URI.Port(ascii: "8a".utf8.map(Byte.init(bitPattern:)))
+            try IETF.RFC.`3986`.URI.Port(ascii: [Byte](utf8: "8a"))
         }
     }
 }

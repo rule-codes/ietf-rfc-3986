@@ -33,7 +33,7 @@ import Testing
             try IETF.RFC.`3986`.URI.Scheme("aé")
         }
         #expect(throws: IETF.RFC.`3986`.URI.Scheme.Error.invalidCharacter("aé", byte: Byte(bitPattern: 0xC3), reason: "Only letters, digits, +, -, . allowed")) {
-            try IETF.RFC.`3986`.URI.Scheme(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
+            try IETF.RFC.`3986`.URI.Scheme(ascii: [Byte](bitPatterns: [0x61, 0xC3, 0xA9]))
         }
     }
 

@@ -157,7 +157,7 @@ extension IETF.RFC.`3986`.URI.Port: Comparable {
             _ value: Self,
             into buffer: inout Buffer
         ) where Buffer.Element == Byte {
-            buffer.append(contentsOf: String(value.value).utf8.lazy.map(Byte.init(bitPattern:)))
+            buffer.append(utf8: String(value.value))
         }
     }
 #endif

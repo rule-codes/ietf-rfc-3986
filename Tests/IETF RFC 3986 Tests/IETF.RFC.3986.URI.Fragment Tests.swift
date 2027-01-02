@@ -32,7 +32,7 @@ import Testing
             try IETF.RFC.`3986`.URI.Fragment("aé")
         }
         #expect(throws: IETF.RFC.`3986`.URI.Fragment.Error.invalidCharacter("aé", byte: Byte(bitPattern: 0xC3), reason: "non-ASCII byte in fragment")) {
-            try IETF.RFC.`3986`.URI.Fragment(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
+            try IETF.RFC.`3986`.URI.Fragment(ascii: [Byte](bitPatterns: [0x61, 0xC3, 0xA9]))
         }
     }
 
@@ -40,7 +40,7 @@ import Testing
         @Test func `a fragment is written as its bytes`() throws {
             var bytes: [Byte] = []
             IETF.RFC.`3986`.URI.Fragment.serialize(try IETF.RFC.`3986`.URI.Fragment("a?b"), into: &bytes)
-            #expect(bytes == [0x61, 0x3F, 0x62].map(Byte.init(bitPattern:)))
+            #expect(bytes == [Byte](bitPatterns: [0x61, 0x3F, 0x62]))
         }
     #endif
 }

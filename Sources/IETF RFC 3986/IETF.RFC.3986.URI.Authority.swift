@@ -175,7 +175,7 @@ extension IETF.RFC.`3986`.URI.Authority.Error {
 
             if let port = authority.port?.description ?? authority.unheldPort {
                 buffer.append(ASCII.Code.colon.byte)
-                buffer.append(contentsOf: port.utf8.lazy.map(Byte.init(bitPattern:)))
+                buffer.append(bitPatterns: port.utf8)
             }
         }
     }

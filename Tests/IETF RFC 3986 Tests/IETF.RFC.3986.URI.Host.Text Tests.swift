@@ -30,7 +30,7 @@
             func `a registered name outside ASCII is written into bytes percent-encoded`() {
                 var bytes: [Byte] = []
                 IETF.RFC.`3986`.URI.Host.serialize(.registeredName("\u{E9}"), into: &bytes)
-                #expect(bytes == "%C3%A9".utf8.map(Byte.init(bitPattern:)))
+                #expect(bytes == [Byte](utf8: "%C3%A9"))
             }
 
             @Test

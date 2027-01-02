@@ -246,7 +246,7 @@ extension IETF.RFC.`3986`.URI.Path: CustomStringConvertible {
                 if index > 0 {
                     buffer.append(ASCII.Code.solidus.byte)
                 }
-                buffer.append(contentsOf: segment.utf8.lazy.map(Byte.init(bitPattern:)))
+                buffer.append(bitPatterns: segment.utf8)
             }
         }
     }

@@ -25,7 +25,7 @@ import Testing
             try IETF.RFC.`3986`.URI.Userinfo("aé")
         }
         #expect(throws: IETF.RFC.`3986`.URI.Userinfo.Error.invalidCharacter("aé", byte: Byte(bitPattern: 0xC3), reason: "non-ASCII byte in userinfo")) {
-            try IETF.RFC.`3986`.URI.Userinfo(ascii: [0x61, 0xC3, 0xA9].map(Byte.init(bitPattern:)))
+            try IETF.RFC.`3986`.URI.Userinfo(ascii: [Byte](bitPatterns: [0x61, 0xC3, 0xA9]))
         }
     }
 
