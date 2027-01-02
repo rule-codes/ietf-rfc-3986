@@ -74,7 +74,6 @@ extension Tag {
     @Tag static var `rule relative-part`: Self
     @Tag static var `rule relative-ref`: Self
     @Tag static var `rule reserved`: Self
-    @Tag static var `rule result`: Self
     @Tag static var `rule scheme`: Self
     @Tag static var `rule segment`: Self
     @Tag static var `rule segment-nz`: Self

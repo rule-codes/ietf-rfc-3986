@@ -169,7 +169,7 @@ import Testing
         #expect(throws: IETF.RFC.`3986`.Error.self) { try IETF.RFC.`3986`.URI.Absolute(reference) }
     }
 
-    @Test(.tags(.`section 5.3`, .`rule result`)) func `every component is kept as undefined, empty or written when a URI is put together again (section 5.3)`() throws {
+    @Test(.tags(.`section 5.3`)) func `every component is kept as undefined, empty or written when a URI is put together again (section 5.3)`() throws {
         let base = try IETF.RFC.`3986`.URI("x:")
         for authority in ["", "//", "//h", "//u@h:1"] {
             for path in ["", "/", "/p"] {

@@ -24,7 +24,7 @@ extension `URI Rebuilding Tests` {
             return [parts.scheme, parts.authority, parts.pathText, parts.query, parts.fragment].map { $0.map(String.init) }
         }
 
-        @Test(.tags(.`section 5.3`, .`rule result`), arguments: texts)
+        @Test(.tags(.`section 5.3`), arguments: texts)
         func `A URI rebuilt with its own parts, read again, has the same components`(text: String) throws {
             let uri = try IETF.RFC.`3986`.URI(text)
             let expected = try Self.parts(of: text)
