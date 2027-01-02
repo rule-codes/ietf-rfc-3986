@@ -20,6 +20,7 @@ let package = Package(
             name: "IETF RFC 3986 Foundation Integration",
             targets: ["IETF RFC 3986 Foundation Integration"]
         ),
+        .library(name: "IETF RFC 3986 Test Support", targets: ["IETF RFC 3986 Test Support"]),
     ],
     traits: [
         .trait(name: "Coder", description: "Host text serialization")
@@ -132,6 +133,11 @@ let package = Package(
                 .product(name: "ASCII", package: "ascii"),
             ]
         ),
+        .target(
+            name: "IETF RFC 3986 Test Support",
+            dependencies: [.target(name: "IETF RFC 3986")],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "IETF RFC 3986 Foundation Integration Tests",
             dependencies: [
@@ -143,6 +149,7 @@ let package = Package(
         .testTarget(
             name: "IETF RFC 3986 Tests",
             dependencies: [
+                .target(name: "IETF RFC 3986 Test Support"),
                 .product(name: "ASCII", package: "ascii"),
                 .target(name: "IETF RFC 3986"),
                 .product(name: "Byte", package: "byte"),
